@@ -1552,6 +1552,362 @@ body.is-live-guest #cinemaControlsHostOnly {
   color: #291202;
   box-shadow: 0 0 14px rgba(255, 214, 102, 0.6);
 }
+
+/* ==========================================================================
+   LIVE EMOJI & DISNEY STARDUST DANMAKU OVERLAY + REACTION DOCK
+   ========================================================================== */
+#danmakuOverlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 95;
+}
+
+.danmaku-flyer {
+  position: absolute;
+  left: 100vw;
+  top: 14%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px 6px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(11, 20, 58, 0.88), rgba(44, 15, 54, 0.88));
+  border: 1.8px solid var(--dm-border, #ffe28a);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 18px var(--dm-glow, rgba(255, 216, 107, 0.45));
+  color: #fff9e6;
+  font-weight: 900;
+  font-size: clamp(0.95rem, 1.35vw, 1.32rem);
+  white-space: nowrap;
+  will-change: transform;
+  animation: danmakuGlide var(--dm-dur, 7.2s) linear forwards;
+  backdrop-filter: blur(6px);
+}
+.danmaku-flyer .dm-avatar {
+  width: clamp(26px, 2.3vw, 34px);
+  height: clamp(26px, 2.3vw, 34px);
+  border-radius: 50%;
+  border: 1.5px solid #ffe699;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.danmaku-flyer .dm-sender {
+  color: #ffd970;
+  font-size: 0.88em;
+  letter-spacing: 0.02em;
+}
+.danmaku-flyer .dm-emoji {
+  font-size: 1.35em;
+  line-height: 1;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.45));
+}
+.danmaku-flyer .dm-combo {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffd86b, #ff5e3a);
+  color: #1f0a00;
+  font-size: 0.76em;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  box-shadow: 0 0 12px rgba(255, 168, 52, 0.75);
+  animation: dmComboPop 0.32s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+@keyframes danmakuGlide {
+  0%   { transform: translate3d(0, 0, 0) scale(0.92); opacity: 0; }
+  4%   { transform: translate3d(-6vw, 0, 0) scale(1); opacity: 1; }
+  92%  { opacity: 1; }
+  100% { transform: translate3d(calc(-115vw - 100%), 0, 0) scale(1); opacity: 0; }
+}
+
+@keyframes dmComboPop {
+  0%   { transform: scale(0.5); }
+  70%  { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+.danmaku-fountain-emoji {
+  position: fixed;
+  bottom: 72px;
+  right: 28px;
+  font-size: clamp(1.7rem, 2.8vw, 2.5rem);
+  pointer-events: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+  animation: fountainFloatUp var(--ft-dur, 2.5s) cubic-bezier(0.22, 0.8, 0.36, 1) forwards;
+}
+
+@keyframes fountainFloatUp {
+  0%   { transform: translate3d(0, 0, 0) scale(0.45) rotate(0deg); opacity: 0; }
+  15%  { transform: translate3d(var(--ft-dx1, -14px), -45px, 0) scale(1.18) rotate(var(--ft-rot, -10deg)); opacity: 1; }
+  75%  { opacity: 0.92; }
+  100% { transform: translate3d(var(--ft-dx2, 18px), -340px, 0) scale(0.88) rotate(calc(var(--ft-rot, 10deg) * -1)); opacity: 0; }
+}
+
+/* Reaction Launcher Dock */
+@keyframes dockSlideIn {
+  0%   { opacity: 0; transform: translate3d(-50%, 12px, 0); }
+  100% { opacity: 1; transform: translate3d(-50%, 0, 0); }
+}
+
+.danmaku-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 96;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: max-content;
+  max-width: min(97vw, 1240px);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(10, 18, 52, 0.94), rgba(35, 13, 48, 0.94));
+  border: 1.8px solid rgba(255, 220, 122, 0.72);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.72), 0 0 22px rgba(255, 206, 84, 0.25);
+  backdrop-filter: blur(12px);
+}
+.danmaku-dock.open {
+  display: flex;
+  animation: dockSlideIn 0.2s ease forwards;
+}
+@media (min-width: 1025px) {
+  body.danmaku-dock-open .tv-stage {
+    padding-bottom: 68px;
+  }
+}
+body.is-live-guest .tv-stage {
+  padding-bottom: 86px !important;
+}
+
+.dm-who-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 222, 130, 0.4);
+  border-radius: 999px;
+  padding: 3px 8px 3px 5px;
+  flex-shrink: 0;
+}
+.dm-who-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #ffe28a;
+  display: none;
+}
+.dm-who-select {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: #ffe8a3;
+  font-weight: 800;
+  font-size: 0.78rem;
+  cursor: pointer;
+  outline: none;
+  max-width: 92px;
+}
+.dm-who-select option {
+  background: #101a46;
+  color: #fff7d6;
+}
+
+.dm-emoji-strip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 2px;
+  flex-shrink: 0;
+}
+.dm-emoji-strip::-webkit-scrollbar { display: none; }
+
+.dm-react-btn {
+  appearance: none;
+  border: 1.2px solid rgba(255, 224, 138, 0.42);
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff8e6;
+  border-radius: 999px;
+  padding: 5px 8px;
+  font-size: 1.04rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  transition: transform 0.12s cubic-bezier(0.2, 1.5, 0.4, 1), background 0.14s ease, border-color 0.14s ease;
+  user-select: none;
+}
+.dm-react-btn span.dm-lbl {
+  font-size: 0.73rem;
+  font-weight: 800;
+  color: #ffeab0;
+}
+.dm-react-btn:hover {
+  background: rgba(255, 214, 102, 0.24);
+  border-color: #ffe28a;
+  transform: translateY(-2px) scale(1.06);
+}
+.dm-react-btn:active {
+  transform: scale(0.9);
+}
+
+.dm-text-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.dm-text-input {
+  width: 138px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 222, 130, 0.45);
+  background: rgba(5, 10, 32, 0.78);
+  color: #fff9e6;
+  font-size: 0.8rem;
+  outline: none;
+}
+.dm-text-input:focus {
+  border-color: #ffd86b;
+  box-shadow: 0 0 10px rgba(255, 216, 107, 0.35);
+}
+.dm-send-btn {
+  appearance: none;
+  border: 1px solid #ffe28a;
+  background: linear-gradient(135deg, #ffd86b, #f39c12);
+  color: #231100;
+  font-weight: 900;
+  font-size: 0.78rem;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dm-mute-btn, .dm-hide-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #d6e4ff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 5px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   ROYAL ORCHESTRAL & CELESTA BGM JUKEBOX POPOVER
+   ========================================================================== */
+.bgm-popover {
+  position: fixed;
+  top: 64px;
+  right: 18px;
+  z-index: 98;
+  width: min(92vw, 355px);
+  padding: 14px 15px;
+  border-radius: 20px;
+  background: linear-gradient(155deg, rgba(12, 22, 64, 0.96), rgba(38, 13, 46, 0.96));
+  border: 2px solid #ffe28a;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78), 0 0 26px rgba(255, 210, 92, 0.3);
+  backdrop-filter: blur(14px);
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+  color: #fff8e6;
+}
+.bgm-popover.open {
+  display: flex;
+  animation: fadeStage 0.18s ease;
+}
+.bgm-track-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.bgm-track-item {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 224, 138, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e6eeff;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.bgm-track-item:hover {
+  background: rgba(255, 216, 107, 0.16);
+  border-color: rgba(255, 226, 138, 0.65);
+}
+.bgm-track-item.active {
+  background: linear-gradient(135deg, rgba(255, 214, 102, 0.28), rgba(217, 119, 6, 0.34));
+  border-color: #ffe28a;
+  color: #fff6cf;
+  box-shadow: 0 0 14px rgba(255, 212, 94, 0.25);
+}
+.bgm-vol-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: #ffe69e;
+  font-weight: 800;
+}
+.bgm-vol-slider {
+  flex: 1;
+  accent-color: #ffd86b;
+  cursor: pointer;
+}
+
+@media (max-width: 780px) {
+  .danmaku-dock {
+    width: 96vw;
+    border-radius: 20px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 8px 10px;
+    gap: 6px;
+    bottom: 8px;
+  }
+  .dm-emoji-strip {
+    order: -1;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .dm-react-btn span.dm-lbl {
+    display: none;
+  }
+  .dm-react-btn {
+    padding: 6px 9px;
+    font-size: 1.2rem;
+  }
+  .dm-text-form {
+    flex: 1;
+  }
+  .dm-text-input {
+    width: 100%;
+    flex: 1;
+  }
+  body.is-live-guest .tv-stage {
+    padding-bottom: 118px !important;
+  }
+}
 </style>
 <script src="assets/mqtt.min.js"></script>
 </head>
@@ -1613,7 +1969,9 @@ body.is-live-guest #cinemaControlsHostOnly {
           <option value="mobile">📱 直屏／緊湊</option>
         </select>
         <button id="liveSyncBtn" class="icon-btn" style="border-color:#6ee7b7; color:#b8ffe0; font-weight:900;" title="開啟全場手機即時同步（所有人撳 Link 同步睇同一個進度）">📡 Live 同步</button>
-        <button id="bgmBtn" class="icon-btn" title="聖誕八音盒背景音樂 & 魔法音效">🔇 音樂：關</button>
+        <button id="danmakuToggleBtn" class="icon-btn" style="border-color:#ffd86b; color:#fff2be; font-weight:800;" title="開啟／收起即時彈幕表情發射台">💬 彈幕</button>
+        <button id="bgmBtn" class="icon-btn" title="開啟／靜音聖誕管弦樂背景音樂">🎻 音樂：待播</button>
+        <button id="bgmListBtn" class="icon-btn" title="揀選聖誕管弦樂曲目及調校音量">🎵 歌單</button>
         <button id="fireworkTestBtn" class="icon-btn" title="放城堡煙花">🎆 煙花</button>
         <button id="fullscreenBtn" class="icon-btn" title="全螢幕投射上電視">⛶ 全螢幕</button>
       </div>
@@ -1723,7 +2081,7 @@ body.is-live-guest #cinemaControlsHostOnly {
             <div class="banquet-center-emblem">
               <div class="section-disney-heading" style="font-size:clamp(1.1rem,1.6vw,1.65rem);">✨ Castle Banquet Ring ✨</div>
               <div id="banquetCenterStatus" style="font-size:clamp(0.74rem,0.88vw,0.94rem); color:#dce7ff; margin-top:4px;">
-                先撳右邊「派發初始禮物編號」，再抽迪士尼命運魔法卡全場大洗牌！
+                先撳右邊「派發初始神秘禮盒」，再抽迪士尼命運魔法卡全場大洗牌！
               </div>
             </div>
             <div id="banquetSeatsHost"></div>
@@ -1739,7 +2097,7 @@ body.is-live-guest #cinemaControlsHostOnly {
               <div class="tarot-icon" id="tarotIcon">🌟</div>
               <div class="tarot-title" id="tarotTitle">迪士尼聖誕命運卡池</div>
               <div class="tarot-desc" id="tarotDesc">
-                全場圍圈坐好！每翻開一張命運魔法卡，手上嘅禮物編號都會跟住施法左傳、右調、預言對換，去到最後一刻先揭曉邊份屬於你！
+                全場圍圈坐好！每翻開一張命運魔法卡，手上拎住邊位朋友準備嘅禮盒都會跟住施法左傳、右調、預言對換，去到最後一刻先揭曉邊份屬於你！
               </div>
               <div id="genieTargetPicker" style="display:none; flex-wrap:wrap; gap:5px; justify-content:center; margin-top:6px;"></div>
             </div>
@@ -1938,10 +2296,68 @@ body.is-live-guest #cinemaControlsHostOnly {
       </div>
       <img id="liveQrImg" alt="Party QR Code" style="width:156px; height:156px; border-radius:14px; border:3px solid #ffe28a; background:#ffffff; padding:6px; display:none;" />
       <div style="font-size:0.78rem; color:#b9d5ff; line-height:1.45;">
-        ✨ <b>同步效果</b>：你轉玩法、轉動配對輪、播 8.2 秒送禮揭曉短片、偷禮物、翻命運卡或放煙花揭曉 Best Gift，全場朋友手機 0.1 秒同步顯示；去到 <b>👑 Best Gift 大賞</b>，每位朋友更可喺自己手機<b>一人一票即時暗投</b>！
+        ✨ <b>同步效果</b>：你轉玩法、轉動配對輪、播 8.2 秒送禮揭曉短片、偷禮物、翻命運卡或放煙花揭曉 Best Gift，全場朋友手機 0.1 秒同步顯示；朋友仲可以喺手機撳 <b>🎉 / 😂 / 🔥 即時彈幕表情掣</b> 飛上大電視，去到 <b>👑 Best Gift 大賞</b> 更可<b>一人一票即時暗投</b>！
       </div>
     </div>
   </div>
+</div>
+
+<!-- ROYAL CHRISTMAS ORCHESTRAL & CELESTA JUKEBOX POPOVER -->
+<audio id="bgmAudioEl" preload="auto"></audio>
+<div class="bgm-popover" id="bgmPopover" role="dialog" aria-label="聖誕管弦樂歌單控制台">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <span style="font-weight:900; color:#ffe699; font-size:0.9rem;">🎻 迪士尼風聖誕管弦樂歌單</span>
+    <button type="button" class="dm-hide-btn" id="bgmPopoverCloseBtn" title="收起歌單">✕</button>
+  </div>
+  <div id="bgmNowPlayingLabel" style="font-size:0.77rem; color:#bfd7ff; font-weight:700;">
+    ✨ 準備播放：胡桃夾子・糖梅仙子魔法鐘琴
+  </div>
+  <div class="bgm-track-list" id="bgmTrackList"></div>
+  <div style="display:flex; gap:6px; justify-content:space-between;">
+    <button type="button" class="icon-btn" id="bgmPrevTrackBtn" style="flex:1;">⏮️ 上一首</button>
+    <button type="button" class="icon-btn" id="bgmPlayPausePopBtn" style="flex:1.3; font-weight:900; border-color:#ffe28a; color:#fff4c2;">▶️ 播放</button>
+    <button type="button" class="icon-btn" id="bgmNextTrackBtn" style="flex:1;">⏭️ 下一首</button>
+  </div>
+  <div class="bgm-vol-row">
+    <span>🔈 音量</span>
+    <input type="range" id="bgmVolSlider" class="bgm-vol-slider" min="0" max="100" value="55" />
+    <span id="bgmVolPctLabel" style="min-width:34px; text-align:right;">55%</span>
+    <button type="button" class="dm-hide-btn" id="bgmLoopModeBtn" title="切換全部歌單循環／單曲循環">🔁 歌單</button>
+  </div>
+  <div style="font-size:0.68rem; color:#8ba3d9; line-height:1.35;">
+    🎬 播 8 秒神秘送禮短片或揭曉大賞時會自動柔和壓低背景音樂 · CC BY 4.0 Kevin MacLeod
+  </div>
+</div>
+
+<!-- FLOATING DISNEY STARDUST DANMAKU OVERLAY & REACTION LAUNCHER DOCK -->
+<div id="danmakuOverlay" aria-hidden="true"></div>
+
+<div class="danmaku-dock" id="danmakuDock" role="region" aria-label="即時彈幕表情發射台">
+  <div class="dm-who-wrap" title="揀你個名，發彈幕會連埋你個 2D 迪士尼頭像一齊飛出嚟！">
+    <img id="danmakuWhoAvatar" class="dm-who-avatar" src="" alt="" />
+    <select id="danmakuWhoSelect" class="dm-who-select" aria-label="選擇發送人身份">
+      <option value="">🎄 神秘朋友</option>
+    </select>
+  </div>
+
+  <div class="dm-emoji-strip" id="danmakuEmojiStrip">
+    <button type="button" class="dm-react-btn" data-emoji="🎉" data-text="恭喜拆禮！" title="🎉 恭喜拆禮！"><span>🎉</span><span class="dm-lbl">恭喜</span></button>
+    <button type="button" class="dm-react-btn" data-emoji="😂" data-text="笑死我喇！" title="😂 笑死我喇！"><span>😂</span><span class="dm-lbl">笑死</span></button>
+    <button type="button" class="dm-react-btn" data-emoji="🔥" data-text="全場最正！" title="🔥 全場最正！"><span>🔥</span><span class="dm-lbl">最正</span></button>
+    <button type="button" class="dm-react-btn" data-emoji="🎁" data-text="快啲拆開！" title="🎁 快啲拆開！"><span>🎁</span><span class="dm-lbl">快拆</span></button>
+    <button type="button" class="dm-react-btn" data-emoji="😱" data-text="伏味濃？！" title="😱 伏味濃？！"><span>😱</span><span class="dm-lbl">伏味</span></button>
+    <button type="button" class="dm-react-btn" data-emoji="😍" data-text="好想要呀！" title="😍 好想要呀！"><span>😍</span><span class="dm-lbl">想要</span></button>
+    <button type="button" class="dm-react-btn" data-emoji="🏴‍☠️" data-text="海盜搶佢！" title="🏴‍☠️ 海盜搶佢！"><span>🏴‍☠️</span><span class="dm-lbl">搶佢</span></button>
+    <button type="button" class="dm-react-btn" data-emoji="✨" data-text="聖誕快樂！" title="✨ 聖誕快樂！"><span>✨</span><span class="dm-lbl">祝福</span></button>
+  </div>
+
+  <form class="dm-text-form" id="danmakuTextForm">
+    <input id="danmakuTextInput" class="dm-text-input" type="text" maxlength="22" placeholder="💬 打句彈幕飛上電視..." autocomplete="off" />
+    <button type="submit" class="dm-send-btn" id="danmakuSendBtn">發送 🚀</button>
+  </form>
+
+  <button type="button" class="dm-mute-btn" id="danmakuScreenMuteBtn" title="暫停／恢復畫面飛過嘅彈幕">👁️ 顯示中</button>
+  <button type="button" class="dm-hide-btn" id="danmakuCloseDockBtn" title="收起發射列（畫面仍會顯示朋友發嚟嘅彈幕）">▾</button>
 </div>
 
 <script>
@@ -2062,7 +2478,38 @@ function playTick() {
   playTone(880 + Math.random() * 240, 0.05, 'sine', 0.045, 0);
 }
 
-const XMAS_MELODY = [
+const BGM_PLAYLIST = [
+  {
+    id: 'sugar-plum',
+    shortName: '糖梅仙子',
+    title: '✨ 胡桃夾子：糖梅仙子魔法鐘琴',
+    sub: 'Celesta & Pizzicato Strings · 2:00',
+    src: 'assets/audio/sugar-plum-celesta.mp3'
+  },
+  {
+    id: 'we-wish',
+    shortName: '皇室聖誕',
+    title: '🎄 皇室聖誕歡慶管弦樂',
+    sub: 'We Wish You a Merry Christmas · 2:18',
+    src: 'assets/audio/we-wish-merry-xmas.mp3'
+  },
+  {
+    id: 'jingle-bells',
+    shortName: '雪橇巡遊',
+    title: '🔔 聖誕雪橇鐘琴巡遊',
+    sub: 'Jingle Bells Holiday Parade · 1:42',
+    src: 'assets/audio/jingle-bells-parade.mp3'
+  },
+  {
+    id: 'deck-halls',
+    shortName: '城堡盛典',
+    title: '🌟 城堡盛典管弦交響',
+    sub: 'Deck the Halls Royal Orchestra · 4:25',
+    src: 'assets/audio/deck-the-halls-royal.mp3'
+  }
+];
+
+const XMAS_FALLBACK_MELODY = [
   659.25, 659.25, 659.25, 0, 659.25, 659.25, 659.25, 0,
   659.25, 783.99, 523.25, 587.33, 659.25, 0,
   698.46, 698.46, 698.46, 698.46, 698.46, 659.25, 659.25, 659.25,
@@ -2070,29 +2517,259 @@ const XMAS_MELODY = [
 ];
 let melodyIdx = 0;
 
-document.getElementById('bgmBtn').addEventListener('click', () => {
-  ensureAudio();
-  bgmEnabled = !bgmEnabled;
+const bgmAudioEl = document.getElementById('bgmAudioEl');
+const bgmState = window.bgmState = {
+  trackIdx: (() => {
+    try {
+      const raw = localStorage.getItem('dx_bgm_track_2026');
+      if (raw === null || raw === '') return 0;
+      const saved = Number(raw);
+      return Number.isFinite(saved) && saved >= 0 && saved < BGM_PLAYLIST.length ? saved : 0;
+    } catch (_) { return 0; }
+  })(),
+  userVol: (() => {
+    try {
+      const raw = localStorage.getItem('dx_bgm_vol_2026');
+      if (raw === null || raw === '') return 0.55;
+      const v = Number(raw);
+      return Number.isFinite(v) && v >= 0 && v <= 1 ? v : 0.55;
+    } catch (_) { return 0.55; }
+  })(),
+  loopSingle: false,
+  ducked: false,
+  duckFactor: 1.0,
+  fadeRaf: null,
+  usingFallbackSynth: false,
+  userExplicitlyMuted: false,
+  autoUnlockArmed: (() => {
+    const sp = new URLSearchParams(window.location.search);
+    if (sp.get('guest') === '1') return false;
+    if (sp.get('room') && sp.get('host') !== '1') {
+      try {
+        const clean = sp.get('room').trim().toUpperCase();
+        if (localStorage.getItem('dx_host_room_2026') !== clean) return false;
+      } catch (_) { return false; }
+    }
+    return true;
+  })()
+};
+
+function computeEffectiveBgmVol() {
+  return Math.max(0, Math.min(1, bgmState.userVol * (bgmState.ducked ? 0.26 : 1.0)));
+}
+
+function applyBgmVolumeSmooth(targetVol, ms = 260) {
+  if (!bgmAudioEl) return;
+  if (bgmState.fadeRaf) cancelAnimationFrame(bgmState.fadeRaf);
+  const startVol = bgmAudioEl.volume;
+  const t0 = performance.now();
+  function step(now) {
+    const p = Math.min(1, (now - t0) / ms);
+    bgmAudioEl.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * p));
+    if (p < 1) bgmState.fadeRaf = requestAnimationFrame(step);
+  }
+  bgmState.fadeRaf = requestAnimationFrame(step);
+}
+
+function setBgmDucking(isDucked) {
+  bgmState.ducked = Boolean(isDucked);
+  if (bgmEnabled && bgmAudioEl && !bgmAudioEl.paused) {
+    applyBgmVolumeSmooth(computeEffectiveBgmVol(), isDucked ? 220 : 520);
+  }
+}
+
+function renderBgmJukeboxUi() {
   const btn = document.getElementById('bgmBtn');
+  const popPlayBtn = document.getElementById('bgmPlayPausePopBtn');
+  const nowLbl = document.getElementById('bgmNowPlayingLabel');
+  const listEl = document.getElementById('bgmTrackList');
+  const slider = document.getElementById('bgmVolSlider');
+  const pctLbl = document.getElementById('bgmVolPctLabel');
+  const loopBtn = document.getElementById('bgmLoopModeBtn');
+  const tr = BGM_PLAYLIST[bgmState.trackIdx] || BGM_PLAYLIST[0];
+
+  if (slider) slider.value = String(Math.round(bgmState.userVol * 100));
+  if (pctLbl) pctLbl.textContent = `${Math.round(bgmState.userVol * 100)}%`;
+  if (loopBtn) loopBtn.textContent = bgmState.loopSingle ? '🔂 單曲' : '🔁 歌單';
+
   if (bgmEnabled) {
-    btn.textContent = '🔊 音樂：開';
+    btn.textContent = `🔊 音樂：${tr.shortName}`;
     btn.classList.add('active-sound');
-    playPixieGlissando();
-    bgmTimer = setInterval(() => {
-      if (!bgmEnabled) return;
-      const note = XMAS_MELODY[melodyIdx % XMAS_MELODY.length];
-      melodyIdx++;
-      if (note > 0) {
-        playTone(note, 0.42, 'sine', 0.045, 0);
-        playTone(note * 2, 0.28, 'triangle', 0.018, 0.01);
-      }
-    }, 360);
+    if (popPlayBtn) popPlayBtn.textContent = '⏸️ 暫停音樂';
+    if (nowLbl) nowLbl.textContent = `🎶 正在播放：${tr.title}`;
   } else {
-    btn.textContent = '🔇 音樂：關';
+    btn.textContent = bgmState.autoUnlockArmed && !bgmState.userExplicitlyMuted ? '🎻 音樂：待播' : '🔇 音樂：關';
     btn.classList.remove('active-sound');
+    if (popPlayBtn) popPlayBtn.textContent = '▶️ 開始播放';
+    if (nowLbl) nowLbl.textContent = `⏸️ 已暫停（選中：${tr.title}）`;
+  }
+
+  if (listEl) {
+    listEl.innerHTML = '';
+    BGM_PLAYLIST.forEach((item, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bgm-track-item' + (idx === bgmState.trackIdx ? ' active' : '');
+      b.innerHTML = `
+        <span style="display:flex; flex-direction:column; gap:1px;">
+          <span>${item.title}</span>
+          <span style="font-size:0.68rem; color:#aac4f7; font-weight:600;">${item.sub}</span>
+        </span>
+        <span>${idx === bgmState.trackIdx && bgmEnabled ? '🔊' : '▶️'}</span>
+      `;
+      b.addEventListener('click', () => {
+        selectAndPlayBgmTrack(idx, true);
+      });
+      listEl.appendChild(b);
+    });
+  }
+}
+
+function startFallbackSynthLoop() {
+  clearInterval(bgmTimer);
+  bgmState.usingFallbackSynth = true;
+  bgmTimer = setInterval(() => {
+    if (!bgmEnabled) return;
+    const note = XMAS_FALLBACK_MELODY[melodyIdx % XMAS_FALLBACK_MELODY.length];
+    melodyIdx++;
+    if (note > 0) {
+      const v = 0.055 * bgmState.userVol * (bgmState.ducked ? 0.3 : 1);
+      playTone(note, 0.42, 'sine', v, 0);
+      playTone(note * 2, 0.28, 'triangle', v * 0.4, 0.01);
+    }
+  }, 360);
+}
+
+function selectAndPlayBgmTrack(idx, forcePlay = true) {
+  ensureAudio();
+  bgmState.trackIdx = ((idx % BGM_PLAYLIST.length) + BGM_PLAYLIST.length) % BGM_PLAYLIST.length;
+  try { localStorage.setItem('dx_bgm_track_2026', String(bgmState.trackIdx)); } catch (_) {}
+  const tr = BGM_PLAYLIST[bgmState.trackIdx];
+  clearInterval(bgmTimer);
+  bgmState.usingFallbackSynth = false;
+
+  if (bgmAudioEl) {
+    const wantSrc = tr.src;
+    if (!bgmAudioEl.getAttribute('src') || bgmAudioEl.getAttribute('src') !== wantSrc) {
+      bgmAudioEl.setAttribute('src', wantSrc);
+      bgmAudioEl.load();
+    }
+    bgmAudioEl.loop = bgmState.loopSingle;
+  }
+
+  if (forcePlay) {
+    bgmEnabled = true;
+    bgmState.userExplicitlyMuted = false;
+    bgmState.autoUnlockArmed = false;
+    if (bgmAudioEl) {
+      bgmAudioEl.volume = 0.01;
+      const playPromise = bgmAudioEl.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise.then(() => {
+          applyBgmVolumeSmooth(computeEffectiveBgmVol(), 450);
+          renderBgmJukeboxUi();
+        }).catch(() => {
+          // If MP3 failed or autoplay blocked, re-arm or fallback cleanly
+          if (!bgmAudioEl.error) {
+            bgmEnabled = false;
+            bgmState.autoUnlockArmed = true;
+            renderBgmJukeboxUi();
+          } else {
+            startFallbackSynthLoop();
+            renderBgmJukeboxUi();
+          }
+        });
+      } else {
+        applyBgmVolumeSmooth(computeEffectiveBgmVol(), 450);
+      }
+    } else {
+      startFallbackSynthLoop();
+    }
+  }
+  renderBgmJukeboxUi();
+}
+
+function toggleBgmPlayback() {
+  ensureAudio();
+  if (bgmEnabled) {
+    bgmEnabled = false;
+    bgmState.userExplicitlyMuted = true;
+    bgmState.autoUnlockArmed = false;
     clearInterval(bgmTimer);
+    if (bgmAudioEl) bgmAudioEl.pause();
+    renderBgmJukeboxUi();
+  } else {
+    playPixieGlissando();
+    selectAndPlayBgmTrack(bgmState.trackIdx, true);
+  }
+}
+
+if (bgmAudioEl) {
+  bgmAudioEl.addEventListener('ended', () => {
+    if (!bgmEnabled) return;
+    if (bgmState.loopSingle) {
+      bgmAudioEl.currentTime = 0;
+      bgmAudioEl.play().catch(() => {});
+    } else {
+      selectAndPlayBgmTrack(bgmState.trackIdx + 1, true);
+    }
+  });
+  bgmAudioEl.addEventListener('error', () => {
+    if (bgmEnabled && !bgmState.usingFallbackSynth) {
+      startFallbackSynthLoop();
+    }
+  });
+}
+
+document.getElementById('bgmBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  toggleBgmPlayback();
+});
+document.getElementById('bgmPlayPausePopBtn').addEventListener('click', () => {
+  toggleBgmPlayback();
+});
+document.getElementById('bgmPrevTrackBtn').addEventListener('click', () => {
+  selectAndPlayBgmTrack(bgmState.trackIdx - 1, true);
+});
+document.getElementById('bgmNextTrackBtn').addEventListener('click', () => {
+  selectAndPlayBgmTrack(bgmState.trackIdx + 1, true);
+});
+document.getElementById('bgmLoopModeBtn').addEventListener('click', () => {
+  bgmState.loopSingle = !bgmState.loopSingle;
+  if (bgmAudioEl) bgmAudioEl.loop = bgmState.loopSingle;
+  renderBgmJukeboxUi();
+});
+document.getElementById('bgmVolSlider').addEventListener('input', (e) => {
+  bgmState.userVol = Math.max(0, Math.min(1, Number(e.target.value) / 100));
+  try { localStorage.setItem('dx_bgm_vol_2026', String(bgmState.userVol)); } catch (_) {}
+  if (bgmAudioEl && bgmEnabled) {
+    bgmAudioEl.volume = computeEffectiveBgmVol();
+  }
+  document.getElementById('bgmVolPctLabel').textContent = `${Math.round(bgmState.userVol * 100)}%`;
+});
+document.getElementById('bgmListBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  document.getElementById('bgmPopover').classList.toggle('open');
+});
+document.getElementById('bgmPopoverCloseBtn').addEventListener('click', () => {
+  document.getElementById('bgmPopover').classList.remove('open');
+});
+document.addEventListener('click', (e) => {
+  const pop = document.getElementById('bgmPopover');
+  if (pop && pop.classList.contains('open') && !e.target.closest('#bgmPopover') && !e.target.closest('#bgmListBtn')) {
+    pop.classList.remove('open');
+  }
+  // Auto-fade-in orchestral BGM on Host/Solo's very first interaction!
+  if (bgmState.autoUnlockArmed && !bgmEnabled && !bgmState.userExplicitlyMuted && !document.body.classList.contains('is-live-guest')) {
+    if (!e.target.closest('#bgmBtn')) {
+      selectAndPlayBgmTrack(bgmState.trackIdx, true);
+    }
   }
 });
+
+// Pre-bind first track metadata & render UI
+if (bgmAudioEl) bgmAudioEl.setAttribute('src', BGM_PLAYLIST[bgmState.trackIdx].src);
+renderBgmJukeboxUi();
 
 /* ============================================================================
    3. ALWAYS-ON MOTION: SNOW + HIDDEN MICKEY SNOWFLAKES + WISHING STAR + FIREWORKS
@@ -3320,6 +3997,7 @@ let pirateState = {
 
 function initMode2(dealOrder = false) {
   const n = guests.length;
+  const boxPerm = dealOrder ? shuffledIndices(n) : Array.from({ length: n }, (_, i) => i);
   pirateState = {
     started: dealOrder,
     order: dealOrder ? shuffledIndices(n) : [],
@@ -3328,13 +4006,17 @@ function initMode2(dealOrder = false) {
     blockedGiftIdx: null,
     finalSwapPhase: false,
     finished: false,
-    gifts: Array.from({ length: n }, (_, i) => ({
-      num: i + 1,
-      opened: false,
-      label: `神秘聖誕禮盒 #${i + 1}`,
-      holderIdx: null,
-      steals: 0
-    }))
+    gifts: boxPerm.map((giverIdx, i) => {
+      const giver = guests[giverIdx] || guests[i];
+      return {
+        num: i + 1,
+        giverIdx,
+        opened: false,
+        label: giver.giftNote ? giver.giftNote : `${giver.name} 準備嘅聖誕禮盒`,
+        holderIdx: null,
+        steals: 0
+      };
+    })
   };
   if (dealOrder) {
     pirateState.activeGuestIdx = pirateState.order[0];
@@ -3368,6 +4050,9 @@ function openPirateGift(gIdx) {
   const box = pirateState.gifts[gIdx];
   if (box.opened) return;
   const actorIdx = pirateState.activeGuestIdx;
+  const boxGiverIdx = (typeof box.giverIdx === 'number') ? box.giverIdx : gIdx;
+  const hasOtherUnopened = pirateState.gifts.some((b, idx) => !b.opened && ((typeof b.giverIdx === 'number' ? b.giverIdx : idx) !== actorIdx));
+  if (boxGiverIdx === actorIdx && hasOtherUnopened) return;
   box.opened = true;
   box.holderIdx = actorIdx;
   ensureAudio();
@@ -3470,42 +4155,54 @@ function renderMode2() {
   }
 
   grid.innerHTML = '';
+  const hasOtherUnopenedForActor = pirateState.gifts.some((b, idx) =>
+    !b.opened && ((typeof b.giverIdx === 'number' ? b.giverIdx : idx) !== pirateState.activeGuestIdx)
+  );
   pirateState.gifts.forEach((box, idx) => {
     const card = document.createElement('div');
     const isFrozen = box.steals >= 2;
+    const giverIdx = (typeof box.giverIdx === 'number' && guests[box.giverIdx]) ? box.giverIdx : (idx % guests.length);
+    const giver = guests[giverIdx];
     card.className = 'gift-chest-card' + (!box.opened ? ' unopened' : '') + (isFrozen ? ' frozen' : '');
 
     if (!box.opened) {
+      const isOwnLocked = pirateState.started && !pirateState.finished && !pirateState.finalSwapPhase && giverIdx === pirateState.activeGuestIdx && hasOtherUnopenedForActor;
+      const openDisabled = (!pirateState.started || pirateState.finished || pirateState.finalSwapPhase || isOwnLocked);
       card.innerHTML = `
-        <div style="font-size:0.76rem; color:#ffe39a; font-weight:800;">未拆禮盒 #${box.num}</div>
-        <div style="font-size:clamp(1.9rem,2.8vw,2.8rem);">🎁</div>
-        <button class="magic-btn" style="padding:5px 13px; font-size:0.8rem;" ${(!pirateState.started || pirateState.finished || pirateState.finalSwapPhase) ? 'disabled' : ''}>✨ 拆開 #${box.num}</button>
+        <div style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:#ffe39a; font-weight:900;">
+          <img src="${giver.avatar}" alt="${escapeHtml(giver.name)}" style="width:22px; height:22px; border-radius:50%; border:1.5px solid #ffe28a; object-fit:cover;" />
+          <span>🎁 ${escapeHtml(giver.name)} 嘅禮盒</span>
+        </div>
+        <div style="font-size:clamp(1.85rem,2.6vw,2.65rem);">🎁</div>
+        <button class="magic-btn" style="padding:5px 12px; font-size:0.78rem;" ${openDisabled ? 'disabled' : ''}>
+          ${isOwnLocked ? '🙅 自己份禮' : `✨ 拆 ${escapeHtml(giver.name)} 份禮`}
+        </button>
       `;
       card.querySelector('button').addEventListener('click', () => openPirateGift(idx));
     } else {
-      const holder = guests[box.holderIdx];
+      const holder = guests[box.holderIdx] || giver;
       const canSteal = pirateState.started && !pirateState.finished && !isFrozen && box.holderIdx !== pirateState.activeGuestIdx && pirateState.blockedGiftIdx !== idx;
       card.innerHTML = `
-        <div style="display:flex; justify-content:space-between; width:100%; font-size:0.72rem; font-weight:800;">
-          <span style="color:#ffe39a;">#${box.num}</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; width:100%; font-size:0.72rem; font-weight:800;">
+          <span style="color:#ffe39a;">🎅 ${escapeHtml(giver.name)} 送出</span>
           <span style="color:${isFrozen ? '#84ebff' : '#ffb3c6'};">${isFrozen ? '❄️ 冰封鎖死' : `⚡ 被搶 ${box.steals}/2`}</span>
         </div>
         <div class="gift-label-edit" title="點擊修改禮物名稱" style="font-weight:900; font-size:clamp(0.82rem,0.96vw,1rem); color:#fff8e0; cursor:pointer; border-bottom:1px dashed rgba(255,214,102,0.45); padding-bottom:1px; max-width:95%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
           🎀 ${escapeHtml(box.label)}
         </div>
         <div class="gift-owner-chip">
-          <img src="${holder.avatar}" alt="${holder.name}" />
-          <span style="font-weight:800; font-size:0.82rem; color:#fff3c4;">${escapeHtml(holder.name)}</span>
+          <img src="${holder.avatar}" alt="${escapeHtml(holder.name)}" />
+          <span style="font-weight:800; font-size:0.8rem; color:#fff3c4;">👑 ${escapeHtml(holder.name)} 持有</span>
         </div>
         <button class="magic-btn crimson" style="padding:4px 12px; font-size:0.76rem;" ${canSteal ? '' : 'disabled'}>
           ${isFrozen ? '❄️ 已鎖死' : (pirateState.finalSwapPhase ? '👑 終極交換' : '⚡ 搶走佢！')}
         </button>
       `;
       card.querySelector('.gift-label-edit').addEventListener('click', () => {
-        const next = prompt(`輸入禮盒 #${box.num} 拆出嘅禮物名稱：`, box.label);
+        const next = prompt(`輸入 ${giver.name} 份禮盒拆出嘅禮物名稱：`, box.label);
         if (next && next.trim()) {
           box.label = next.trim();
-          holder.giftNote = box.label;
+          giver.giftNote = box.label;
           renderMode2();
           renderNameCardsWall();
           renderVotingBoard();
@@ -3552,8 +4249,8 @@ function initDestinyGifts() {
   document.getElementById('destinyDrawBtn').disabled = false;
   document.getElementById('genieTargetPicker').style.display = 'none';
   document.getElementById('tarotIcon').textContent = '🎁';
-  document.getElementById('tarotTitle').textContent = '初始神秘禮物已派發！';
-  document.getElementById('tarotDesc').textContent = '每人手上都拎住一份唔屬於自己嘅禮物編號，依家撳「翻開命運魔法卡」開始刺激洗牌！';
+  document.getElementById('tarotTitle').textContent = '初始神秘禮盒已派發！';
+  document.getElementById('tarotDesc').textContent = '每人手上都隨機拎住另一位朋友準備嘅聖誕禮盒，依家撳「翻開命運魔法卡」開始刺激大洗牌！';
   document.getElementById('banquetCenterStatus').textContent = '全部就座！準備翻開命運魔法卡！';
   ensureAudio();
   playPixieGlissando();
@@ -3581,7 +4278,8 @@ function layoutBanquetSeats() {
     node.className = 'seat-node' + (highlightedSeats.includes(i) ? ' highlighted' : '');
     node.style.left = `${x}px`;
     node.style.top = `${y}px`;
-    const giftBadge = destinyGifts[i] ? `🎁 禮盒 #${destinyGifts[i]}` : `座位 #${i + 1}`;
+    const giverObj = destinyGifts[i] ? guests[destinyGifts[i] - 1] : null;
+    const giftBadge = giverObj ? `🎁 ${escapeHtml(giverObj.name)} 份禮` : '🎄 等待派禮';
     node.innerHTML = `
       <img class="seat-avatar" src="${g.avatar}" alt="${g.name}" />
       <div class="seat-name">${escapeHtml(g.name)}</div>
@@ -4224,8 +4922,11 @@ function updateLiveUiStatus(connectedText) {
     topBtn.textContent = `📱 同步觀看 (${liveSync.room})`;
     badge.textContent = `🟢 觀眾同步已連線 · 房號 ${liveSync.room} · 在線裝置：${peerCount} 部`;
     document.getElementById('liveGuestBannerText').textContent =
-      `📡 已連線房號【${liveSync.room}】（在線 ${peerCount} 人）· 主持一撳即同步播畫面，去到 Best Gift 大賞可喺呢度一人一票投選！`;
+      `📡 已連線房號【${liveSync.room}】（在線 ${peerCount} 人）· 可隨時撳下面 🎉/😂/🔥 發彈幕上電視，去到 Best Gift 大賞一人一票投選！`;
     document.body.classList.add('is-live-guest');
+    if (window.danmakuState && !window.danmakuState.userMinimized) {
+      setDanmakuDockOpen(true);
+    }
   }
   renderVotingBoard();
 }
@@ -4300,7 +5001,7 @@ function connectLiveRoom(roomCode, asHost) {
     client.on('connect', () => {
       connectedOnce = true;
       clearTimeout(fallbackTimer);
-      client.subscribe([topicFor('state'), topicFor('event'), topicFor('vote'), topicFor('ping')]);
+      client.subscribe([topicFor('state'), topicFor('event'), topicFor('vote'), topicFor('ping'), topicFor('danmaku')]);
       updateLiveUiStatus('雲端即時同步已連線');
       sendRawPacket('ping', { sender: liveSync.clientId, role: liveSync.role, ts: Date.now() });
       if (liveSync.role === 'host') {
@@ -4343,6 +5044,10 @@ function onIncomingLivePacket(channel, obj) {
       renderVotingBoard();
       broadcastPartyStateNow();
     }
+  } else if (channel === 'danmaku') {
+    if (obj.sender !== liveSync.clientId && typeof spawnDanmakuReaction === 'function') {
+      spawnDanmakuReaction(obj, true);
+    }
   }
 }
 
@@ -4362,6 +5067,7 @@ switchView = function(viewId) {
 
 const _origOpenCutscene = openGiftHandoffCutscene;
 openGiftHandoffCutscene = function(giver, receiver, opts = {}) {
+  setBgmDucking(true);
   _origOpenCutscene(giver, receiver, opts);
   if (!opts._remote) {
     publishPartyEvent('CUTSCENE_OPEN', { giverId: giver.id, receiverId: receiver.id, actionTitle: opts.actionTitle || '送出聖誕禮物畀' });
@@ -4372,6 +5078,7 @@ const _origCloseCutscene = closeGiftHandoffCutscene;
 closeGiftHandoffCutscene = function() {
   const wasOpen = cinemaState.open;
   _origCloseCutscene();
+  setBgmDucking(false);
   if (wasOpen) {
     publishPartyEvent('CUTSCENE_CLOSE', {});
     scheduleHostStateBroadcast(20);
@@ -4382,12 +5089,14 @@ const _origCloseModal = closeModal;
 closeModal = function(id) {
   _origCloseModal(id);
   if (id === 'winnerCeremonyModal') {
+    setBgmDucking(false);
     publishPartyEvent('MODAL_CLOSE', { modalId: id });
   }
 };
 
 const _origCrownWinner = crownBestGiftWinner;
 crownBestGiftWinner = function(winner, sortedRankings, viaTieBreaker = false) {
+  setBgmDucking(true);
   _origCrownWinner(winner, sortedRankings, viaTieBreaker);
   publishPartyEvent('CROWN_CHAMPION', {
     winnerId: winner.id,
@@ -4422,12 +5131,14 @@ document.getElementById('resetVotesBtn').addEventListener('click', () => {
   scheduleHostStateBroadcast(20);
 });
 
-// Auto-broadcast any host board state mutations after click/change
+// Auto-broadcast any host board state mutations after click/change (excluding danmaku dock taps)
 document.addEventListener('click', (e) => {
   if (!liveSync.active || liveSync.role !== 'host' || liveSync.applyingRemote) return;
+  if (e.target.closest('#danmakuDock') || e.target.closest('#danmakuToggleBtn')) return;
   if (e.target.closest('button')) scheduleHostStateBroadcast(50);
 });
-document.addEventListener('change', () => {
+document.addEventListener('change', (e) => {
+  if (e.target && e.target.closest && e.target.closest('#danmakuDock')) return;
   if (liveSync.active && liveSync.role === 'host' && !liveSync.applyingRemote) scheduleHostStateBroadcast(50);
 });
 
@@ -4448,6 +5159,314 @@ document.getElementById('copyLiveLinkBtn').addEventListener('click', () => {
   const btn = document.getElementById('copyLiveLinkBtn');
   btn.textContent = '✅ 已複製！';
   setTimeout(() => { btn.textContent = '📋 複製 Link'; }, 1800);
+});
+
+/* ============================================================================
+   12. LIVE EMOJI & DISNEY STARDUST DANMAKU ENGINE
+   ============================================================================ */
+const DANMAKU_THEMES = {
+  '🎉': { border: '#ffe28a', glow: 'rgba(255, 216, 107, 0.55)', notes: [523.25, 659.25, 783.99, 1046.5] },
+  '😂': { border: '#ffd54f', glow: 'rgba(255, 193, 7, 0.55)',   notes: [587.33, 739.99, 587.33, 880] },
+  '🔥': { border: '#ff7849', glow: 'rgba(255, 94, 58, 0.65)',   notes: [440, 554.37, 659.25, 880] },
+  '🎁': { border: '#6ee7b7', glow: 'rgba(52, 211, 153, 0.52)',  notes: [523.25, 659.25, 987.77] },
+  '😱': { border: '#c4b5fd', glow: 'rgba(167, 139, 250, 0.55)', notes: [622.25, 587.33, 466.16] },
+  '😍': { border: '#f9a8d4', glow: 'rgba(244, 114, 182, 0.58)', notes: [659.25, 783.99, 987.77] },
+  '🏴‍☠️': { border: '#fca5a5', glow: 'rgba(239, 68, 68, 0.58)',  notes: [392, 493.88, 587.33] },
+  '✨': { border: '#93c5fd', glow: 'rgba(96, 165, 250, 0.58)',  notes: [783.99, 987.77, 1174.66, 1567.98] }
+};
+
+// Safe vertical lanes (% of viewport height) avoiding dead-center 36%-64% portrait faces
+const DANMAKU_SAFE_LANES = [8, 13.5, 19, 24.5, 30, 68, 73.5, 79];
+
+var danmakuState = window.danmakuState = {
+  dockOpen: true,
+  displayEnabled: true,
+  userMinimized: false,
+  whoId: (() => {
+    try { return localStorage.getItem('dx_my_guest_id_2026') || ''; } catch (_) { return ''; }
+  })(),
+  lastEmoji: '',
+  lastTapTs: 0,
+  comboCount: 1,
+  laneCursor: 0,
+  laneLastUsed: new Array(DANMAKU_SAFE_LANES.length).fill(0),
+  seenIds: new Set(),
+  sentTimestamps: []
+};
+
+function populateDanmakuWhoSelect() {
+  const sel = document.getElementById('danmakuWhoSelect');
+  const av = document.getElementById('danmakuWhoAvatar');
+  if (!sel) return;
+  const prev = danmakuState.whoId;
+  sel.innerHTML = '<option value="">🎄 神秘朋友</option>';
+  guests.forEach(g => {
+    const opt = document.createElement('option');
+    opt.value = g.id;
+    opt.textContent = `🙋 ${g.name}`;
+    sel.appendChild(opt);
+  });
+  if (prev && guests.some(g => g.id === prev)) {
+    sel.value = prev;
+  } else {
+    sel.value = '';
+    danmakuState.whoId = '';
+  }
+  updateDanmakuWhoAvatar();
+}
+
+function updateDanmakuWhoAvatar() {
+  const av = document.getElementById('danmakuWhoAvatar');
+  if (!av) return;
+  const g = guests.find(x => x.id === danmakuState.whoId);
+  if (g) {
+    av.src = g.avatar;
+    av.alt = g.name;
+    av.style.display = 'block';
+  } else {
+    av.style.display = 'none';
+  }
+}
+
+function setDanmakuDockOpen(open, byUser = false) {
+  danmakuState.dockOpen = Boolean(open);
+  if (byUser) danmakuState.userMinimized = !open;
+  const dock = document.getElementById('danmakuDock');
+  const btn = document.getElementById('danmakuToggleBtn');
+  if (dock) dock.classList.toggle('open', danmakuState.dockOpen);
+  document.body.classList.toggle('danmaku-dock-open', danmakuState.dockOpen);
+  if (btn) {
+    btn.classList.toggle('live-pill-active', danmakuState.dockOpen);
+    btn.textContent = danmakuState.dockOpen ? '💬 彈幕：開' : '💬 彈幕';
+  }
+}
+
+function pickDanmakuLane() {
+  const now = performance.now();
+  let bestIdx = danmakuState.laneCursor % DANMAKU_SAFE_LANES.length;
+  let oldestTs = Infinity;
+  for (let i = 0; i < DANMAKU_SAFE_LANES.length; i++) {
+    const idx = (danmakuState.laneCursor + i) % DANMAKU_SAFE_LANES.length;
+    if (now - danmakuState.laneLastUsed[idx] > 1700) {
+      bestIdx = idx;
+      break;
+    }
+    if (danmakuState.laneLastUsed[idx] < oldestTs) {
+      oldestTs = danmakuState.laneLastUsed[idx];
+      bestIdx = idx;
+    }
+  }
+  danmakuState.laneLastUsed[bestIdx] = now;
+  danmakuState.laneCursor = (bestIdx + 1) % DANMAKU_SAFE_LANES.length;
+  return DANMAKU_SAFE_LANES[bestIdx];
+}
+
+function playDanmakuChime(emoji, combo) {
+  if (!audioCtx) return;
+  const theme = DANMAKU_THEMES[emoji] || DANMAKU_THEMES['✨'];
+  const notes = theme.notes;
+  const step = Math.min(combo - 1, 5) * 18;
+  notes.forEach((freq, idx) => {
+    playTone(freq + step, 0.13, idx % 2 === 0 ? 'triangle' : 'sine', 0.042, idx * 0.045);
+  });
+}
+
+function spawnFountainEmojis(emoji, count = 2) {
+  const overlay = document.getElementById('danmakuOverlay');
+  if (!overlay) return;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'danmaku-fountain-emoji';
+    el.textContent = emoji;
+    const rightPx = 18 + Math.round(Math.random() * 68);
+    const dx1 = Math.round((Math.random() - 0.5) * 46);
+    const dx2 = Math.round((Math.random() - 0.5) * 76);
+    const rot = Math.round((Math.random() - 0.5) * 28);
+    const dur = (2.1 + Math.random() * 0.85).toFixed(2);
+    el.style.right = `${rightPx}px`;
+    el.style.setProperty('--ft-dx1', `${dx1}px`);
+    el.style.setProperty('--ft-dx2', `${dx2}px`);
+    el.style.setProperty('--ft-rot', `${rot}deg`);
+    el.style.setProperty('--ft-dur', `${dur}s`);
+    overlay.appendChild(el);
+    setTimeout(() => { el.remove(); }, 3100);
+  }
+}
+
+function spawnDanmakuReaction(pkt, isRemote = false) {
+  if (!pkt) return;
+  if (pkt.id) {
+    if (danmakuState.seenIds.has(pkt.id)) return;
+    danmakuState.seenIds.add(pkt.id);
+    if (danmakuState.seenIds.size > 240) {
+      const first = danmakuState.seenIds.values().next().value;
+      danmakuState.seenIds.delete(first);
+    }
+  }
+  if (!danmakuState.displayEnabled) return;
+
+  const overlay = document.getElementById('danmakuOverlay');
+  if (!overlay) return;
+
+  const emoji = String(pkt.emoji || '✨').slice(0, 6);
+  const cleanText = String(pkt.text || '').trim().slice(0, 24);
+  const combo = Math.max(1, Math.min(99, Number(pkt.combo) || 1));
+  const guestObj = pkt.whoId ? guests.find(g => g.id === pkt.whoId) : null;
+  const senderName = guestObj ? guestObj.name : (pkt.whoName ? String(pkt.whoName).slice(0, 14) : '');
+  const theme = DANMAKU_THEMES[emoji] || DANMAKU_THEMES['✨'];
+  const senderKey = (pkt.sender || 'local') + '|' + (pkt.whoId || '') + '|' + emoji;
+
+  // If this sender already has an active combo flyer for the same emoji launched recently, upgrade its COMBO badge live in mid-air!
+  if (combo >= 2) {
+    const existing = Array.from(overlay.querySelectorAll('.danmaku-flyer')).reverse().find(el =>
+      el.dataset.senderKey === senderKey && (Date.now() - Number(el.dataset.spawnTs || 0) < 2800)
+    );
+    if (existing) {
+      let badge = existing.querySelector('.dm-combo');
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'dm-combo';
+        existing.appendChild(badge);
+      }
+      badge.textContent = `×${combo} COMBO!`;
+      badge.style.animation = 'none';
+      void badge.offsetWidth;
+      badge.style.animation = 'dmComboPop 0.32s cubic-bezier(0.2, 1.4, 0.4, 1)';
+      spawnFountainEmojis(emoji, combo >= 3 ? 4 : 2);
+      if (combo === 3 || combo === 5 || combo === 10) {
+        spawnFirework(vw * (0.22 + Math.random() * 0.56), vh * (0.14 + Math.random() * 0.22));
+      }
+      if (!isRemote || bgmEnabled) playDanmakuChime(emoji, combo);
+      return;
+    }
+  }
+
+  // Cap active flyers for locked 60fps smoothness even under party spam
+  const activeFlyers = overlay.querySelectorAll('.danmaku-flyer');
+  if (activeFlyers.length > 28) {
+    activeFlyers[0].remove();
+  }
+
+  const flyer = document.createElement('div');
+  flyer.className = 'danmaku-flyer';
+  flyer.dataset.senderKey = senderKey;
+  flyer.dataset.spawnTs = String(Date.now());
+  const topPct = pickDanmakuLane();
+  const durSec = (6.4 + Math.random() * 1.7).toFixed(2);
+  flyer.style.top = `${topPct}%`;
+  flyer.style.setProperty('--dm-border', theme.border);
+  flyer.style.setProperty('--dm-glow', theme.glow);
+  flyer.style.setProperty('--dm-dur', `${durSec}s`);
+
+  let inner = '';
+  if (guestObj) {
+    inner += `<img class="dm-avatar" src="${escapeHtml(guestObj.avatar)}" alt="${escapeHtml(guestObj.name)}" />`;
+  }
+  if (senderName) {
+    inner += `<span class="dm-sender">${escapeHtml(senderName)}</span>`;
+  }
+  inner += `<span class="dm-emoji">${escapeHtml(emoji)}</span>`;
+  if (cleanText) {
+    inner += `<span>${escapeHtml(cleanText)}</span>`;
+  }
+  if (combo >= 2) {
+    inner += `<span class="dm-combo">×${combo} COMBO!</span>`;
+  }
+  flyer.innerHTML = inner;
+  overlay.appendChild(flyer);
+
+  const removeMs = Math.ceil(parseFloat(durSec) * 1000) + 250;
+  flyer.addEventListener('animationend', (ev) => {
+    if (ev.target === flyer) flyer.remove();
+  });
+  setTimeout(() => { if (flyer.parentNode) flyer.remove(); }, removeMs);
+
+  // Rising side emoji fountain + celebratory sparks on high combos!
+  spawnFountainEmojis(emoji, combo >= 3 ? 4 : 2);
+  if (emoji === '🎉' || emoji === '🔥' || combo === 5 || combo === 10) {
+    const fxX = vw * (0.2 + Math.random() * 0.6);
+    const fxY = vh * (0.14 + Math.random() * 0.22);
+    spawnFirework(fxX, fxY);
+  }
+  if (!isRemote || bgmEnabled) {
+    playDanmakuChime(emoji, combo);
+  }
+}
+
+function triggerUserDanmaku(emoji, text) {
+  const now = Date.now();
+  // Friendly anti-flood limiter: max 7 reactions per 1.5s per device
+  danmakuState.sentTimestamps = danmakuState.sentTimestamps.filter(t => now - t < 1500);
+  if (danmakuState.sentTimestamps.length >= 7) return;
+  danmakuState.sentTimestamps.push(now);
+
+  ensureAudio();
+  if (emoji === danmakuState.lastEmoji && now - danmakuState.lastTapTs < 1400) {
+    danmakuState.comboCount = Math.min(99, danmakuState.comboCount + 1);
+  } else {
+    danmakuState.lastEmoji = emoji;
+    danmakuState.comboCount = 1;
+  }
+  danmakuState.lastTapTs = now;
+
+  const g = guests.find(x => x.id === danmakuState.whoId);
+  const pkt = {
+    id: liveSync.clientId + '_' + now.toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+    sender: liveSync.clientId,
+    whoId: g ? g.id : '',
+    whoName: g ? g.name : '',
+    emoji: emoji || '✨',
+    text: String(text || '').trim().slice(0, 22),
+    combo: danmakuState.comboCount,
+    ts: now
+  };
+
+  spawnDanmakuReaction(pkt, false);
+  if (liveSync.active) {
+    sendRawPacket('danmaku', pkt, false);
+  }
+}
+
+// Keep sender dropdown synced whenever roster changes
+const _origRenderNameCardsWallForDm = renderNameCardsWall;
+renderNameCardsWall = function() {
+  _origRenderNameCardsWallForDm();
+  populateDanmakuWhoSelect();
+};
+populateDanmakuWhoSelect();
+setDanmakuDockOpen(true, false);
+
+document.getElementById('danmakuToggleBtn').addEventListener('click', () => {
+  setDanmakuDockOpen(!danmakuState.dockOpen, true);
+});
+document.getElementById('danmakuCloseDockBtn').addEventListener('click', () => {
+  setDanmakuDockOpen(false, true);
+});
+document.getElementById('danmakuScreenMuteBtn').addEventListener('click', () => {
+  danmakuState.displayEnabled = !danmakuState.displayEnabled;
+  const btn = document.getElementById('danmakuScreenMuteBtn');
+  btn.textContent = danmakuState.displayEnabled ? '👁️ 顯示中' : '🙈 已隱藏';
+  if (!danmakuState.displayEnabled) {
+    document.getElementById('danmakuOverlay').innerHTML = '';
+  }
+});
+document.getElementById('danmakuWhoSelect').addEventListener('change', (e) => {
+  danmakuState.whoId = e.target.value || '';
+  try { localStorage.setItem('dx_my_guest_id_2026', danmakuState.whoId); } catch (_) {}
+  updateDanmakuWhoAvatar();
+});
+document.querySelectorAll('#danmakuEmojiStrip .dm-react-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    triggerUserDanmaku(btn.dataset.emoji, btn.dataset.text || '');
+  });
+});
+document.getElementById('danmakuTextForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const inp = document.getElementById('danmakuTextInput');
+  const txt = (inp.value || '').trim();
+  if (!txt) return;
+  triggerUserDanmaku('💬', txt);
+  inp.value = '';
 });
 
 (function autoJoinLiveFromUrl() {
