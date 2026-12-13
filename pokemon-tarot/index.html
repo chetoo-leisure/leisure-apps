@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arcana Poké-Tarot · Rider-Waite Sanctuary</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-seal" aria-hidden="true"></div>
+      <div>
+        <h1 class="brand-title">Arcana Poke-Tarot</h1>
+        <p class="brand-sub" id="brandSub">RIDER-WAITE DEX · 78 ARCANA</p>
+      </div>
+    </div>
+
+    <nav class="nav-pills" aria-label="Sanctuary Views">
+      <button type="button" class="pill-btn active" data-view="sanctuary" id="navSanctuary">🔮 Reading Sanctuary</button>
+      <button type="button" class="pill-btn" data-view="compendium" id="navCompendium">📖 78-Card Compendium</button>
+      <button type="button" class="pill-btn" data-view="journal" id="navJournal">📜 Reading Journal</button>
+    </nav>
+
+    <div class="header-controls">
+      <select id="langSelect" class="lang-select" aria-label="Reading Language">
+        <option value="bi">Bilingual (EN + 粵語)</option>
+        <option value="zh">香港廣東話</option>
+        <option value="en">English</option>
+      </select>
+      <button type="button" class="api-status-btn" id="btnOpenApiModal">
+        <span class="status-dot" id="apiStatusDot"></span>
+        <span id="apiStatusLabel">AI Oracle API</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- VIEW 1: READING SANCTUARY -->
+    <section id="view-sanctuary" class="view-section active">
+      <div class="panel-card">
+        <div class="section-heading">
+          <h2 id="lblStep1">I · Choose Your Inquiry Realm & Spread</h2>
+          <span id="activeSpreadTag">Classic RWS Linear Triad (3 Cards)</span>
+        </div>
+        <div class="realm-grid" id="realmGrid"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="section-heading">
+          <h2 id="lblStep2">II · Focus Your Question & Ritual</h2>
+          <span id="lblStep2Hint">Choose a guided inquiry or phrase an open-ended question</span>
+        </div>
+
+        <div class="preset-list" id="presetList"></div>
+
+        <div class="question-input-row">
+          <input
+            type="text"
+            id="questionInput"
+            class="tarot-input"
+            placeholder="Enter your question for the cards..."
+          />
+          <div class="crossroads-paths" id="crossroadsPaths" hidden>
+            <input type="text" id="pathAInput" class="tarot-input" placeholder="Path A (e.g., Commit to current path)" />
+            <input type="text" id="pathBInput" class="tarot-input" placeholder="Path B (e.g., Pivot to new venture)" />
+          </div>
+        </div>
+
+        <div class="ritual-toolbar">
+          <div class="ritual-toggles">
+            <label>
+              <select id="deckScopeSelect" class="lang-select">
+                <option value="full78">Full 78-Card RWS Deck</option>
+                <option value="major22">22 Major Arcana Only</option>
+              </select>
+            </label>
+            <label>
+              <input type="checkbox" id="allowReversalsChk" checked />
+              <span id="lblAllowRev">Include Reversals (Upright & Reversed)</span>
+            </label>
+          </div>
+
+          <div class="ritual-actions">
+            <button type="button" class="secondary-btn" id="btnFanDeck">✦ Shuffle & Pick From Fan</button>
+            <button type="button" class="gold-btn" id="btnQuickDraw">⚡ Draw & Reveal Spread</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Fan Selection Stage -->
+      <div class="panel-card fan-stage" id="fanStage" hidden>
+        <div class="fan-prompt" id="fanPrompt">Draw 3 cards from the shuffled deck</div>
+        <div class="fan-strip" id="fanStrip"></div>
+      </div>
+
+      <!-- Velvet Altar Spread Table -->
+      <div class="panel-card altar-cloth" id="altarSection">
+        <div class="section-heading">
+          <h2 id="altarTitle">III · The Altar Table</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="secondary-btn" id="btnRevealAll" hidden>Reveal All Cards</button>
+            <button type="button" class="secondary-btn" id="btnResetTable" hidden>Clear Table</button>
+          </div>
+        </div>
+        <div class="spread-board layout-triad" id="spreadBoard"></div>
+      </div>
+
+      <!-- Esoteric Diagnostics & AI Oracle Reading -->
+      <div class="panel-card" id="readingSection" hidden>
+        <div class="section-heading">
+          <h2 id="lblStep4">IV · Esoteric Dignities & Oracle Synthesis</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="gold-btn" id="btnInvokeAi">✦ Generate Live AI Reading</button>
+            <button type="button" class="secondary-btn" id="btnSaveJournal">📜 Save to Journal</button>
+          </div>
+        </div>
+
+        <div class="telemetry-grid" id="telemetryGrid"></div>
+
+        <div class="oracle-header-bar">
+          <span class="source-badge" id="readingSourceBadge">Classical RWS & Golden Dawn Synthesis</span>
+          <span id="readingStatusMsg" style="font-size:0.84rem; color:var(--text-muted);"></span>
+        </div>
+
+        <article class="oracle-prose" id="oracleProse"></article>
+
+        <div class="followup-box" id="followupBox">
+          <div class="telemetry-label" id="lblFollowup">Ask the Oracle a Follow-Up About This Spread</div>
+          <div class="followup-thread" id="followupThread"></div>
+          <form class="followup-form" id="followupForm">
+            <input
+              type="text"
+              id="followupInput"
+              class="tarot-input"
+              placeholder="Ask about a specific card, position, or next step..."
+            />
+            <button type="submit" class="gold-btn" id="btnSendFollowup">Ask</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: 78-CARD COMPENDIUM -->
+    <section id="view-compendium" class="view-section">
+      <div class="panel-card">
+        <div class="section-heading">
+          <h2>78-Card Poké-Arcana Compendium</h2>
+          <span>Click any card to inspect Upright / Reversed symbolism or download its 680×1020 print PNG</span>
+        </div>
+
+        <div class="compendium-toolbar">
+          <div class="suit-filters" id="suitFilters">
+            <button type="button" class="pill-btn active" data-filter="all">All (78)</button>
+            <button type="button" class="pill-btn" data-filter="major">Major Arcana (22)</button>
+            <button type="button" class="pill-btn" data-filter="Wands">🜂 Wands (14)</button>
+            <button type="button" class="pill-btn" data-filter="Cups">🜄 Cups (14)</button>
+            <button type="button" class="pill-btn" data-filter="Swords">🜁 Swords (14)</button>
+            <button type="button" class="pill-btn" data-filter="Pentacles">🜃 Pentacles (14)</button>
+          </div>
+          <input
+            type="search"
+            id="compendiumSearch"
+            class="tarot-input"
+            style="max-width:290px;"
+            placeholder="Search card or Pokémon (EN / 中文)..."
+          />
+        </div>
+
+        <div class="compendium-grid" id="compendiumGrid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: READING JOURNAL -->
+    <section id="view-journal" class="view-section">
+      <div class="panel-card">
+        <div class="section-heading">
+          <h2>Sanctuary Reading Journal</h2>
+          <button type="button" class="secondary-btn" id="btnClearJournal">Clear All Saved Entries</button>
+        </div>
+        <div id="journalList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: CARD HIGH-RES INSPECTOR & DOWNLOADER -->
+  <div class="modal-backdrop" id="cardModal" role="dialog" aria-modal="true" aria-labelledby="modalCardTitle">
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" id="btnCloseCardModal" aria-label="Close">✕</button>
+      <div class="card-inspector-layout" id="cardModalBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: AI ORACLE API CONFIGURATION -->
+  <div class="modal-backdrop" id="apiModal" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-dialog" style="max-width:560px;">
+      <button type="button" class="modal-close" id="btnCloseApiModal" aria-label="Close">✕</button>
+      <h2 id="apiModalTitle" class="poke-modal-title" style="font-size:1.35rem; margin-top:0;">
+        AI Oracle API
+      </h2>
+      <p style="font-size:0.88rem; color:var(--text-muted); margin-top:4px;">
+        Connect your preferred AI API for bespoke multi-card synthesis & follow-up readings. Your key stays strictly in this browser's <code>localStorage</code> (never uploaded anywhere else).
+      </p>
+
+      <div class="form-field">
+        <label for="apiProviderSelect">AI Provider</label>
+        <select id="apiProviderSelect" class="tarot-input">
+          <option value="gemini">Google Gemini API (Recommended · gemini-2.5-flash)</option>
+          <option value="grok">xAI Grok API (grok-3-mini / grok-3)</option>
+          <option value="openai">OpenAI API (gpt-4o-mini / gpt-4o)</option>
+          <option value="openrouter">OpenRouter API</option>
+          <option value="local_proxy">Local Python Proxy (http://localhost:8788/api/oracle)</option>
+          <option value="custom">Custom OpenAI-Compatible Endpoint</option>
+        </select>
+      </div>
+
+      <div class="form-field" id="apiKeyGroup">
+        <label for="apiKeyInput">API Key</label>
+        <div style="display:flex; gap:8px;">
+          <input type="password" id="apiKeyInput" class="tarot-input" placeholder="Paste your API key..." autocomplete="off" />
+          <button type="button" class="secondary-btn" id="btnToggleKeyVis">Show</button>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="apiModelInput">Model Name (leave blank for provider default)</label>
+        <input type="text" id="apiModelInput" class="tarot-input" placeholder="e.g., gemini-2.5-flash" />
+      </div>
+
+      <div class="form-field" id="apiEndpointGroup" hidden>
+        <label for="apiEndpointInput">Endpoint URL</label>
+        <input type="text" id="apiEndpointInput" class="tarot-input" placeholder="http://localhost:8788/api/oracle" />
+      </div>
+
+      <div id="apiTestResult" style="font-size:0.86rem; margin:10px 0; min-height:1.3em;"></div>
+
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:16px;">
+        <button type="button" class="secondary-btn" id="btnClearApiKey">Clear Key</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="secondary-btn" id="btnTestApi">Test Connection</button>
+          <button type="button" class="gold-btn" id="btnSaveApi">Save & Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="tarot_deck_data.js"></script>
+  <script src="tarot_oracle.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

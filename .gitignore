@@ -1,0 +1,19 @@
+# Secrets, credentials & personal ledgers — NEVER commit
+.env
+.env.*
+*webhook_info*.json
+*secret*.json
+*credentials*.json
+penguin_db.json
+initial_data.js
+preview.html
+Google_雲端一鍵複製部署器.html
+vision_ocr
+
+# OS & Python artifacts
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+.idea/
+.vscode/

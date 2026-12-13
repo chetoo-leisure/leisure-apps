@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chetoo Leisure Arcade · 派對與休閒互動館</title>
+  <style>
+    :root {
+      --bg-deep: #090d24;
+      --bg-card: rgba(20, 29, 68, 0.84);
+      --gold: #ffd86b;
+      --gold-soft: rgba(255, 216, 107, 0.35);
+      --text-main: #f8f9ff;
+      --text-muted: #b6c4ef;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "PingFang HK", "Noto Sans TC", sans-serif;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(92, 61, 184, 0.36), transparent 45%),
+        radial-gradient(circle at 80% 10%, rgba(214, 59, 98, 0.28), transparent 42%),
+        linear-gradient(180deg, #090d24 0%, #11193d 55%, #090d20 100%);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 980px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(255, 216, 107, 0.14);
+      border: 1px solid var(--gold-soft);
+      color: var(--gold);
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: clamp(1.9rem, 4vw, 2.8rem);
+      color: #fff6d6;
+      text-shadow: 0 4px 20px rgba(255, 210, 95, 0.35);
+      margin-bottom: 10px;
+    }
+    .sub {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 640px;
+      margin: 0 auto;
+      line-height: 1.55;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 22px;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      background: var(--bg-card);
+      border: 1.5px solid var(--gold-soft);
+      border-radius: 22px;
+      padding: 26px 24px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: var(--gold);
+      box-shadow: 0 22px 48px rgba(255, 210, 95, 0.18);
+    }
+    .card-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #ffe28a;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 5px 12px;
+      border-radius: 999px;
+      width: fit-content;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      font-size: 1.42rem;
+      color: #fff8e3;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.96rem;
+      background: linear-gradient(135deg, #ffd86b 0%, #f5a623 100%);
+      color: #1c1300;
+      box-shadow: 0 6px 18px rgba(245, 166, 35, 0.35);
+    }
+    .card.secondary .cta {
+      background: linear-gradient(135deg, #9d7bff 0%, #6544e0 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(114, 78, 240, 0.35);
+    }
+    footer {
+      margin-top: 34px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: #7d8ec2;
+    }
+    footer a { color: #b8c8ff; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="pill">✨ CHETOO LEISURE ARCADE ✨</div>
+      <h1>派對遊戲與休閒互動館</h1>
+      <p class="sub">手機同大電視一撳即開，支援跨裝置即時同步抽獎、一人一票大賞及互動占卜。</p>
+    </header>
+
+    <div class="grid">
+      <a class="card" href="./disney-christmas-gift-exchange/">
+        <div>
+          <div class="card-badge">🎄 LIVE 跨裝置同步派對台</div>
+          <h2>迪士尼魔法聖誕交換禮物 2026</h2>
+          <p>11 位經典 2D 手繪迪士尼動畫風角色名牌牆、3 大交換禮物玩法、8 秒神秘送禮劇場，主持開房派 Link 全場手機即時同步睇抽獎＋一人一票投選 Best Gift 大賞！</p>
+        </div>
+        <div class="cta">✨ 進入聖誕派對舞台 ➡️</div>
+      </a>
+
+      <a class="card secondary" href="./pokemon-tarot/">
+        <div>
+          <div class="card-badge">🔮 78 張完整手繪牌陣</div>
+          <h2>寶可夢塔羅占卜館 (Pokémon Tarot)</h2>
+          <p>完整 78 張大阿爾克那與小阿爾克那寶可夢插畫塔羅牌，支援單張指引、三張時間流及塞爾特十字牌陣即時洗牌解讀。</p>
+        </div>
+        <div class="cta">🔮 開始洗牌占卜 ➡️</div>
+      </a>
+    </div>
+
+    <footer>
+      Hosted on <a href="https://github.com/chetoo-leisure/leisure-apps" target="_blank" rel="noopener">chetoo-leisure/leisure-apps</a>
+    </footer>
+  </div>
+</body>
+</html>
