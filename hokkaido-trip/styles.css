@@ -20,12 +20,23 @@
   --radius: 22px;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
 [hidden] { display: none !important; }
+
+html {
+  overflow-x: hidden;
+  max-width: 100%;
+  -webkit-text-size-adjust: 100%;
+}
 
 body {
   margin: 0;
   padding: 0;
+  overflow-x: hidden;
+  max-width: 100%;
   font-family: "Trebuchet MS", "PingFang TC", "Noto Sans CJK TC", "Hiragino Sans", "Microsoft JhengHei", -apple-system, sans-serif;
   color: var(--ink);
   background-color: var(--bg);
@@ -71,7 +82,7 @@ body {
 /* Compact Single-Row Top Header (Saving App Style) */
 .topbar {
   position: sticky;
-  top: 8px;
+  top: max(8px, env(safe-area-inset-top));
   z-index: 55;
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(14px);
@@ -170,7 +181,10 @@ body {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 256px;
+  width: min(256px, calc(100vw - 22px));
+  max-height: calc(100vh - 120px);
+  max-height: calc(100dvh - 120px);
+  overflow-y: auto;
   background: #FFFFFF;
   border: 2px solid #BAE6FD;
   border-radius: 20px;
@@ -490,6 +504,48 @@ body {
   box-shadow: 0 3px 10px rgba(2, 132, 199, 0.28);
 }
 
+.control-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+
+.kpi-actions-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.chart-foot-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+.itin-head-actions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.checklist-add-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 15px;
+  background: #F4F9FF;
+  padding: 11px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+}
+
 /* 4 KPI Cards Grid (Saving App Signature) */
 .kpi-grid {
   display: grid;
@@ -498,7 +554,6 @@ body {
   margin-bottom: 16px;
 }
 @media (max-width: 1020px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
 
 .kpi-card {
   background: var(--card);
@@ -1256,23 +1311,455 @@ table.tx-table tr:hover td { background: #F5FAFF; }
   animation: popBurst 0.85s ease-out forwards;
 }
 
+.day-card, .info-card, .transfer-card, .couple-wallet-card, .check-item {
+  min-width: 0;
+}
+
+/* ==================== IPHONE & IOS SAFARI NATIVE FIT (375px / 390px / 393px / 430px) ==================== */
 @media (max-width: 640px) {
-  .wrap { padding: 10px 11px 98px; }
-  .topbar { margin-bottom: 10px; padding: 6px 8px 6px 11px; }
-  .brand { font-size: 14.5px; gap: 6px; }
-  .hero { padding: 12px 12px 10px; border-radius: 22px; margin-bottom: 12px; }
-  .hero-main { gap: 10px; align-items: flex-start; }
-  .penguin-stage { width: 92px; height: 92px; border-radius: 20px; }
-  .penguin-stage img { width: 80px; height: 80px; }
-  .hero-speech { min-width: 190px; flex: 1; }
-  .speech-bubble { padding: 10px 12px; border-radius: 16px; }
-  .speech-title { font-size: 14.5px; }
-  .speech-sub { font-size: 12px; }
+  /* Prevent iOS Safari auto-zoom on form focus (requires computed font-size >= 16px) */
+  .inp,
+  .sel,
+  textarea,
+  .field input,
+  .field select,
+  .field textarea,
+  input[type="text"],
+  input[type="number"],
+  input[type="search"],
+  input[type="url"],
+  input[type="date"],
+  input[type="password"],
+  select {
+    font-size: 16px !important;
+    max-width: 100%;
+  }
+
+  .wrap {
+    padding: max(8px, env(safe-area-inset-top))
+             max(10px, env(safe-area-inset-right))
+             calc(96px + env(safe-area-inset-bottom))
+             max(10px, env(safe-area-inset-left));
+  }
+
+  /* Compact iPhone Topbar: full title readable without truncation */
+  .topbar {
+    top: max(6px, env(safe-area-inset-top));
+    margin-bottom: 10px;
+    padding: 5px 7px 5px 10px;
+    gap: 5px;
+  }
+  .brand { font-size: 14px; gap: 6px; }
+  .brand img { width: 24px !important; height: 24px !important; }
+  .brand-pill { font-size: 10.5px; padding: 2px 7px; }
+  .sync-live-pill { font-size: 10.5px; padding: 3px 8px; gap: 3px; }
+  .top-right-wrap { gap: 5px; }
+  .icon-gear-btn { height: 32px; padding: 2px 9px; font-size: 11.5px; }
+
+  /* Hero Stage: min-width:0 on speech column prevents apng-bar flex blowout */
+  .hero { padding: 11px 11px 10px; border-radius: 20px; margin-bottom: 10px; }
+  .hero-main { gap: 10px; align-items: flex-start; flex-wrap: nowrap; }
+  .penguin-stage { width: 80px; height: 84px; border-radius: 18px; }
+  .penguin-stage img { width: 70px; height: 70px; }
+  .poke-hint { font-size: 9.5px; padding: 1px 7px; bottom: -8px; }
+  .hero-speech { min-width: 0; flex: 1; }
+  .speech-bubble { padding: 9px 11px; border-radius: 15px; }
+  .costume-tag { font-size: 10.5px; padding: 2px 8px; white-space: normal; }
+  .speech-title { font-size: 13.5px; line-height: 1.35; }
+  .speech-sub { font-size: 11.5px; line-height: 1.4; }
   .apng-bar, .wardrobe {
     flex-wrap: nowrap;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
-  .apng-bar::-webkit-scrollbar, .wardrobe::-webkit-scrollbar { display: none; }
+  .apng-bar::-webkit-scrollbar,
+  .wardrobe::-webkit-scrollbar,
+  .squad-bar::-webkit-scrollbar,
+  .day-filter-pills::-webkit-scrollbar,
+  .bar-chart::-webkit-scrollbar { display: none; }
+
+  /* Squad Strip */
+  .squad-bar {
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    border-radius: 17px;
+    scrollbar-width: none;
+  }
+  .member-chip { padding: 4px 9px 4px 6px; font-size: 11.5px; }
+
+  /* 2x2 iOS Widget KPI Grid: see all 4 metrics above the fold on iPhone */
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 11px;
+  }
+  .kpi-card {
+    padding: 10px 10px;
+    border-radius: 17px;
+  }
+  .kpi-head {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 5px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .kpi-card .btn {
+    padding: 2px 6px !important;
+    font-size: 10px !important;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .kpi-val { font-size: 18px; line-height: 1.2; word-break: break-word; }
+  .kpi-sub { font-size: 10.5px; line-height: 1.35; margin-top: 3px; word-break: break-word; }
+  .prog-track { height: 7px; margin-top: 7px; }
+  #kpiCoupleQuickBtn { display: none !important; }
+
+  /* Control Strip: 2x2 Thumb-Friendly View Tabs + Full-Width Quick Actions */
+  .control-strip {
+    padding: 9px 10px;
+    border-radius: 17px;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+  .view-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+  }
+  .v-tab {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    padding: 8px 8px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+  .control-actions {
+    width: 100%;
+    display: flex;
+    gap: 6px;
+  }
+  .control-actions .btn {
+    flex: 1;
+    justify-content: center;
+    padding: 8px 8px;
+    font-size: 11.5px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .control-actions #demoLoadBtn,
+  .control-actions #demoClearBtn {
+    flex: 1.52;
+  }
+
+  /* Panels & All Responsive Card Grids forced to minmax(0, 1fr) */
+  .panel {
+    padding: 13px 12px;
+    border-radius: 18px;
+    margin-bottom: 12px;
+  }
+  .panel-head { gap: 8px; margin-bottom: 11px; }
+  .panel-title { font-size: 14.5px; line-height: 1.35; }
+
+  .charts-grid,
+  .day-cards-grid,
+  .overview-grid,
+  .settle-grid,
+  .checklist-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+  }
+
+  /* Touch-Scrollable 8-Member & 10-Day Bar Chart (zero label collision) */
+  .bar-chart {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    height: 172px;
+    padding: 14px 2px 6px;
+  }
+  .bar-col {
+    flex: 1 0 44px;
+    min-width: 44px;
+  }
+  .bar-amt { font-size: 9.5px; }
+  .bar-lbl { font-size: 10.5px; }
+
+  /* Expense Filter Bar & Checklist Add Bar */
+  .filters-row { gap: 7px; }
+  .filters-row #searchInput { flex: 1 1 100% !important; min-width: 0 !important; }
+  .filters-row .sel { flex: 1 1 calc(50% - 4px); min-width: 0; padding: 7px 9px; }
+  .filters-row .btn { width: 100%; justify-content: center; }
+
+  .checklist-add-bar { padding: 10px; gap: 7px; }
+  .checklist-add-bar #newTaskTitleInput { flex: 1 1 100% !important; min-width: 0 !important; }
+  .checklist-add-bar .sel { flex: 1 1 calc(50% - 4px); min-width: 0; padding: 7px 9px; }
+  .checklist-add-bar .btn { width: 100%; justify-content: center; padding: 9px 12px; }
+
+  /* Native iPhone Stacked Card Layout for Expense Table & 9-Day Eat Table (Zero Horizontal Scroll) */
+  .tx-table-wrap { overflow-x: visible; }
+  table.tx-table,
+  table.tx-table tbody {
+    display: block;
+    width: 100%;
+  }
+  table.tx-table thead { display: none; }
+  table.tx-table tr.tx-empty-row,
+  table.tx-table tr.tx-empty-row td {
+    display: block;
+    width: 100%;
+  }
+  table.tx-table tr.tx-item-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px 8px;
+    background: #FAFDFE;
+    border: 1.8px solid var(--line);
+    border-radius: 15px;
+    padding: 10px 11px;
+    margin-bottom: 9px;
+  }
+  table.tx-table tr.tx-item-row td {
+    display: block;
+    border-bottom: none;
+    padding: 0;
+    white-space: normal !important;
+    max-width: 100% !important;
+  }
+  table.tx-table td.tx-cell-date {
+    order: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  table.tx-table td.tx-cell-amt {
+    order: 2;
+    margin-left: auto;
+    text-align: right;
+  }
+  table.tx-table td.tx-cell-main {
+    order: 3;
+    flex: 1 1 100%;
+    padding: 3px 0 4px;
+    border-top: 1px dashed #E5F0FA;
+    border-bottom: 1px dashed #E5F0FA;
+  }
+  table.tx-table td.tx-cell-payer { order: 4; }
+  table.tx-table td.tx-cell-split {
+    order: 5;
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 11.5px !important;
+  }
+  table.tx-table td.tx-cell-actions {
+    order: 6;
+    margin-left: auto;
+  }
+
+  /* 9-Day Dining Matrix (Eat Sub-tab) Mobile Cards */
+  table.eat-table tr.eat-item-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    background: #FAFDFE;
+    border: 1.8px solid #D6EBFF;
+    border-radius: 16px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
+  }
+  table.eat-table tr.eat-item-row td {
+    display: block;
+    border-bottom: none;
+    padding: 0;
+    white-space: normal !important;
+  }
+  table.eat-table td.eat-cell-day {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  table.eat-table td.eat-cell-action {
+    flex-shrink: 0;
+  }
+  table.eat-table td.eat-cell-meals {
+    flex: 1 1 100%;
+    border-top: 1px dashed #DCE9F7;
+    padding-top: 7px !important;
+  }
+  .eat-meal-line {
+    align-items: flex-start !important;
+    padding: 5px 0 !important;
+  }
+
+  /* Itinerary Sub-tabs (2x2 clean grid), Single-Row Swipe Day Filter & Day Cards */
+  .itin-head-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .itin-head-actions .btn {
+    justify-content: center;
+    padding: 8px 8px;
+    font-size: 12px;
+  }
+  .itin-head-actions .btn:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .itin-subtabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 11px;
+  }
+  .itin-subtab {
+    padding: 7px 6px;
+    font-size: 11.5px;
+    text-align: center;
+    justify-content: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .day-filter-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 3px;
+    margin-bottom: 11px;
+  }
+  .day-filter-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 5px 11px;
+  }
+
+  .day-card {
+    padding: 13px 12px;
+    border-radius: 18px;
+  }
+  .day-stay-box {
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    padding: 7px 9px;
+  }
+  .info-card {
+    padding: 13px 13px;
+    border-radius: 16px;
+  }
+  .info-card h3 {
+    flex-wrap: wrap;
+    font-size: 13.5px;
+  }
+
+  /* Settle-Up & Checklist Mobile Fit */
+  .couple-banner { padding: 11px 12px; gap: 10px; }
+  .couple-banner > div:last-child { width: 100%; display: flex; flex-wrap: nowrap; gap: 6px; }
+  .couple-switch-btn { flex: 1; justify-content: center; font-size: 12px; padding: 8px 10px; white-space: nowrap; }
+  .couple-banner > div:last-child > .btn { flex-shrink: 0; white-space: nowrap; padding: 8px 10px; font-size: 12px; }
+  .transfer-card {
+    flex-wrap: wrap;
+    padding: 12px 12px;
+  }
+  .transfer-card > .btn {
+    width: 100%;
+    justify-content: center;
+    padding: 8px 12px;
+  }
+  .check-item {
+    flex-wrap: wrap;
+    padding: 10px 11px;
+    gap: 7px;
+  }
+  .check-item > label {
+    min-width: 170px;
+  }
+  .check-item > div {
+    margin-left: auto;
+  }
+  .couple-edit-row .sel {
+    flex: 1 1 110px;
+    min-width: 0;
+  }
+
+  /* iOS Bottom-Sheet Modals (88dvh + Safe-Area Home Indicator + Sticky Header) */
+  .modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+  .modal {
+    max-width: 100%;
+    width: 100%;
+    max-height: 90vh;
+    max-height: 88dvh;
+    border-radius: 24px 24px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    padding: 14px 14px calc(20px + env(safe-area-inset-bottom));
+  }
+  .modal-head {
+    position: sticky;
+    top: -14px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 5;
+    margin: -4px 0 11px;
+    padding: 6px 0 9px;
+    border-bottom: 1px solid #EBF3FA;
+  }
+  .modal-title { font-size: 16px; }
+  .close-btn { width: 34px; height: 34px; flex-shrink: 0; }
+  .exp-day-date-row { flex-wrap: nowrap; }
+  .exp-day-date-row #expDayInput { width: 156px !important; padding-left: 8px; padding-right: 22px; }
+
+  /* Fixed Bottom Dock & Centered Toast above Dock */
+  .bottom-dock {
+    width: calc(100% - 14px);
+    bottom: max(6px, env(safe-area-inset-bottom));
+    padding: 4px 5px;
+    border-radius: 23px;
+    gap: 4px;
+  }
+  .dock-pg-ico { width: 32px; height: 32px; }
+  .dock-pg-ico img { width: 30px; height: 30px; }
+  .dock-lbl { font-size: 10.5px; }
+
+  .toast {
+    left: 12px;
+    right: 12px;
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    justify-content: center;
+    text-align: center;
+    border-radius: 16px;
+    font-size: 12.5px;
+    padding: 10px 14px;
+  }
+}
+
+@media (max-width: 440px) {
+  .gear-txt { display: none; }
+  .icon-gear-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
 }

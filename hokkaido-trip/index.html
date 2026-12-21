@@ -32,7 +32,7 @@
 
         <button type="button" class="icon-gear-btn" id="gearMenuBtn" onclick="toggleSettingsMenu(event)" aria-label="設定選單">
           <span>⚙️</span>
-          <span>設定</span>
+          <span class="gear-txt">設定</span>
         </button>
 
         <div class="settings-popover" id="settingsPopover" role="menu">
@@ -122,9 +122,9 @@
       <article class="kpi-card pink">
         <div class="kpi-head">
           <span class="kpi-label" id="kpi2Label">⚖️ 8人對數狀態</span>
-          <div style="display:flex;gap:4px;align-items:center;">
-            <button type="button" class="btn" id="kpiCoupleQuickBtn" style="padding:2px 8px;font-size:11px;" onclick="toggleCoupleSettlementMode()" title="一鍵切換情侶合併銀包結算">💑 情侶合併</button>
-            <button type="button" class="btn" style="padding:2px 8px;font-size:11px;" onclick="switchView('settle')">清數 →</button>
+          <div class="kpi-actions-row">
+            <button type="button" class="btn kpi-mini-btn" id="kpiCoupleQuickBtn" style="padding:2px 8px;font-size:11px;" onclick="toggleCoupleSettlementMode()" title="一鍵切換情侶合併銀包結算">💑 情侶合併</button>
+            <button type="button" class="btn kpi-mini-btn" style="padding:2px 8px;font-size:11px;" onclick="switchView('settle')">清數 →</button>
           </div>
         </div>
         <div class="kpi-val" id="kpi2Val">全部平手</div>
@@ -168,7 +168,7 @@
         <button type="button" class="v-tab" data-view="settle" onclick="switchView('settle')">⚖️ 對數清數</button>
       </div>
 
-      <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
+      <div class="control-actions">
         <button type="button" class="btn" id="demoLoadBtn" onclick="loadHokkaidoDemo()">✨ 載入北海道 8 人示範帳單</button>
         <button type="button" class="btn" id="demoClearBtn" hidden onclick="clearDemoExpenses()" style="border-color:#FDA4AF;color:#BE123C;background:#FFF1F2;">🗑️ 清空示範數據</button>
         <button type="button" class="btn btn-primary" onclick="openExpenseModal()">➕ 快記分帳</button>
@@ -187,7 +187,7 @@
             </div>
           </div>
           <div class="bar-chart" id="mainBarChart"></div>
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);margin-top:8px;">
+          <div class="chart-foot-row">
             <span id="barChartLegend">點擊柱狀圖可快速篩選該團友或該日帳單</span>
             <span id="barChartUnitHint">匯率：100 円 = HK$<span id="inlineRateHint">4.84</span></span>
           </div>
@@ -259,7 +259,7 @@
             <h2 class="panel-title">🗓️ SHG Hokkaido 2027 · Feb 8–16 完整行程（Sapporo · Otaru · Rusutsu · Niseko · Lake Toya）</h2>
             <p style="margin:4px 0 0;font-size:12.5px;color:var(--muted);">🟢 綠色代表已確認預訂 · 🟡 黃色代表待定（可隨時新增／修改景點、切換雪場、編輯午晚餐 Google Maps 連結，8 部手機即時同步）。</p>
           </div>
-          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <div class="itin-head-actions">
             <button type="button" class="btn btn-primary" onclick="openAddStopModal()">📍 ➕ 加行程 &amp; 時間</button>
             <button type="button" class="btn btn-pink" onclick="openMealModal()">🍽️ ➕ 加餐廳 &amp; 時間</button>
             <button type="button" class="btn" onclick="openDayModal()">📅 新增一日</button>
@@ -313,7 +313,7 @@
           </div>
         </div>
 
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px;background:#F4F9FF;padding:11px;border-radius:16px;border:1.5px solid var(--line);">
+        <div class="checklist-add-bar">
           <input type="text" id="newTaskTitleInput" class="inp" placeholder="新增分工或必帶物品（例：預約二世古教練、買暖包 40 個）" style="flex:1;min-width:210px;" />
           <select id="newTaskCategorySelect" class="sel">
             <option value="booking">📋 訂位 / 分工</option>
@@ -421,11 +421,11 @@
           <div class="field">
             <label>幣別 &amp; 金額</label>
             <div style="display:flex;gap:6px;">
-              <select id="expCurrencyInput" class="sel" style="width:104px;font-weight:900;" onchange="updateExpenseLiveCalc()">
+              <select id="expCurrencyInput" class="sel" style="width:104px;flex-shrink:0;font-weight:900;" onchange="updateExpenseLiveCalc()">
                 <option value="JPY">¥ 日圓</option>
                 <option value="HKD">HK$ 港幣</option>
               </select>
-              <input type="number" id="expAmountInput" class="inp" step="0.01" min="0.01" required placeholder="例如 16800" oninput="updateExpenseLiveCalc()" style="font-weight:900;font-size:16px;" />
+              <input type="number" id="expAmountInput" class="inp" step="0.01" min="0.01" required placeholder="例如 16800" oninput="updateExpenseLiveCalc()" style="flex:1;min-width:0;font-weight:900;font-size:16px;" />
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">
               <button type="button" class="btn" style="padding:2px 8px;font-size:11px;" onclick="bumpExpAmount(1000)">+1,000</button>
@@ -448,8 +448,8 @@
         <div class="form-grid">
           <div class="field">
             <label>行程日數 &amp; 日期</label>
-            <div style="display:flex;gap:6px;">
-              <select id="expDayInput" class="sel" style="width:148px;">
+            <div class="exp-day-date-row" style="display:flex;gap:6px;">
+              <select id="expDayInput" class="sel" style="width:142px;flex-shrink:0;">
                 <option value="行前準備">✈️ 行前準備</option>
                 <option value="Day 1" selected>Day 1 (8 Feb)</option>
                 <option value="Day 2">Day 2 (9 Feb)</option>
@@ -461,7 +461,7 @@
                 <option value="Day 8">Day 8 (15 Feb)</option>
                 <option value="Day 9">Day 9 (16 Feb)</option>
               </select>
-              <input type="date" id="expDateInput" class="inp" required />
+              <input type="date" id="expDateInput" class="inp" style="flex:1;min-width:0;" required />
             </div>
           </div>
 
@@ -569,8 +569,8 @@
         <div class="field">
           <label>每 100 日圓兌港幣 (100 JPY = ? HKD)</label>
           <div style="display:flex;gap:6px;">
-            <input type="number" id="ratePer100Input" class="inp" step="0.001" min="1" max="15" />
-            <button type="button" class="btn" onclick="fetchLiveJpyRate(true)">🔄 實時匯率</button>
+            <input type="number" id="ratePer100Input" class="inp" step="0.001" min="1" max="15" style="flex:1;min-width:0;" />
+            <button type="button" class="btn" style="flex-shrink:0;white-space:nowrap;" onclick="fetchLiveJpyRate(true)">🔄 實時匯率</button>
           </div>
           <div id="rateSourceText" style="font-size:11.5px;color:var(--muted);margin-top:5px;">
             預設實證匯率：100 JPY = HK$4.84（XE / Wise 2026-12-15 中間價）
@@ -614,8 +614,8 @@
         <div class="field">
           <label>專屬同步房號（建議加私人暗號防撞名）</label>
           <div style="display:flex;gap:6px;">
-            <input type="text" id="syncRoomInput" class="inp" maxlength="28" style="font-weight:900;letter-spacing:0.5px;" />
-            <button type="button" class="btn btn-primary" onclick="applySyncRoom()">切換房號</button>
+            <input type="text" id="syncRoomInput" class="inp" maxlength="28" style="flex:1;min-width:0;font-weight:900;letter-spacing:0.5px;" />
+            <button type="button" class="btn btn-primary" style="flex-shrink:0;white-space:nowrap;" onclick="applySyncRoom()">切換房號</button>
           </div>
         </div>
 
@@ -630,8 +630,8 @@
       <div class="field" style="margin-bottom:14px;">
         <label>WhatsApp 群組分享連結（8人點開即入同一個帳本）</label>
         <div style="display:flex;gap:6px;">
-          <input type="text" id="shareRoomUrlInput" class="inp" readonly onclick="this.select()" />
-          <button type="button" class="btn btn-pink" onclick="copyShareRoomLink()">📋 複製連結</button>
+          <input type="text" id="shareRoomUrlInput" class="inp" style="flex:1;min-width:0;" readonly onclick="this.select()" />
+          <button type="button" class="btn btn-pink" style="flex-shrink:0;white-space:nowrap;" onclick="copyShareRoomLink()">📋 複製連結</button>
         </div>
       </div>
 
@@ -800,14 +800,14 @@
           <div class="field">
             <label>餐別 &amp; 訂位狀態</label>
             <div style="display:flex;gap:6px;">
-              <select id="mealTypeInput" class="sel">
+              <select id="mealTypeInput" class="sel" style="flex:1;min-width:0;">
                 <option value="午餐">🍽️ 午餐</option>
                 <option value="晚餐" selected>🍷 晚餐</option>
                 <option value="早餐">🍳 早餐</option>
                 <option value="下午茶">🍰 下午茶</option>
                 <option value="宵夜">🍺 宵夜</option>
               </select>
-              <select id="mealStatusInput" class="sel">
+              <select id="mealStatusInput" class="sel" style="flex:1;min-width:0;">
                 <option value="pending">🟡 待定 / 想食</option>
                 <option value="booked">🟢 已訂位</option>
               </select>

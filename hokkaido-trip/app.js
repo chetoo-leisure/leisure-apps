@@ -923,8 +923,8 @@
         var dist = 42 + Math.random() * 24;
         sp.style.setProperty('--dx', Math.round(Math.cos(angle) * dist) + 'px');
         sp.style.setProperty('--dy', Math.round(Math.sin(angle) * dist - 14) + 'px');
-        sp.style.left = '64px';
-        sp.style.top = '58px';
+        sp.style.left = '50%';
+        sp.style.top = '48%';
         stage.appendChild(sp);
         setTimeout(function (el) { if (el && el.parentNode) el.parentNode.removeChild(el); }, 880, sp);
       }
@@ -1046,7 +1046,7 @@
     var rate = getRate();
 
     if (ui.selectedMember === 'ALL') {
-      document.getElementById('kpi1Label').textContent = '❄️ 全團總開支 (8人)';
+      document.getElementById('kpi1Label').textContent = '❄️ 全團總開支';
       document.getElementById('kpi1Val').textContent = formatHkdCents(summary.totalHkdCents);
       var perPersonCents = Math.round(summary.totalHkdCents / MEMBERS.length);
       document.getElementById('kpi1Sub').textContent =
@@ -1063,7 +1063,7 @@
         kpiCoupleBtn.textContent = isCoupleOn ? '💑 情侶合併中' : '💑 情侶合併';
       }
 
-      document.getElementById('kpi2Label').textContent = isCoupleOn ? '💑 情侶合併清數' : '⚖️ 8人最少次數清數';
+      document.getElementById('kpi2Label').textContent = isCoupleOn ? '💑 情侶合併清數' : '⚖️ 8人清數狀態';
       if (summary.transfers.length === 0) {
         document.getElementById('kpi2Val').textContent = '全部平手';
         document.getElementById('kpi2Sub').textContent = summary.activeExpenses.length ? '所有帳項已清數完畢 💮' : '未有待清轉帳';
@@ -1309,7 +1309,7 @@
 
     if (rows.length === 0) {
       tbody.innerHTML =
-        '<tr><td colspan="6" style="text-align:center;padding:30px 14px;color:var(--muted);">' +
+        '<tr class="tx-empty-row"><td colspan="6" style="text-align:center;padding:30px 14px;color:var(--muted);">' +
           '<div style="font-size:28px;margin-bottom:6px;">❄️</div>' +
           '<div style="font-weight:900;color:#1E3A5F;margin-bottom:4px;">目前未有符合條件嘅北海道旅費紀錄</div>' +
           '<div style="font-size:12px;">可點下方「快記分帳」輸入日圓／港幣，或按上方「✨ 載入北海道 8 人示範帳單」一鍵體驗。</div>' +
@@ -1347,30 +1347,30 @@
         ? '≈ ' + formatHkdCents(hkdCents)
         : '≈ ¥' + formatInt(jpyVal);
 
-      html += '<tr>' +
-        '<td style="white-space:nowrap;">' +
+      html += '<tr class="tx-item-row">' +
+        '<td class="tx-cell-date" style="white-space:nowrap;">' +
           '<div style="font-weight:900;color:#0369A1;">' + escapeHtml(exp.day || 'Day 1') + '</div>' +
           '<div style="font-size:11px;color:var(--muted);">' + escapeHtml(exp.date || '') + '</div>' +
         '</td>' +
-        '<td>' +
-          '<div style="font-weight:900;color:#1E3A5F;">' + escapeHtml(exp.title) + taxBadge + demoBadge + '</div>' +
+        '<td class="tx-cell-main">' +
+          '<div style="font-weight:900;color:#1E3A5F;word-break:break-word;">' + escapeHtml(exp.title) + taxBadge + demoBadge + '</div>' +
           '<div style="display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap;">' +
             '<span class="pill" style="background:' + cat.soft + ';color:' + cat.color + ';">' + escapeHtml(cat.name) + '</span>' +
-            (exp.note ? '<span style="font-size:11.5px;color:var(--muted);">' + escapeHtml(exp.note) + '</span>' : '') +
+            (exp.note ? '<span style="font-size:11.5px;color:var(--muted);word-break:break-word;">' + escapeHtml(exp.note) + '</span>' : '') +
           '</div>' +
         '</td>' +
-        '<td style="white-space:nowrap;">' +
+        '<td class="tx-cell-payer" style="white-space:nowrap;">' +
           '<span class="pill" style="background:' + payerM.soft + ';color:' + payerM.color + ';font-size:12px;">' +
-            payerM.icon + ' ' + escapeHtml(payerM.name) +
+            payerM.icon + ' ' + escapeHtml(payerM.name) + ' 先付' +
           '</span>' +
         '</td>' +
-        '<td style="font-size:12px;color:var(--ink);max-width:220px;">' + escapeHtml(splitText) + '</td>' +
-        '<td style="text-align:right;white-space:nowrap;">' +
+        '<td class="tx-cell-split" style="font-size:12px;color:var(--ink);max-width:220px;">' + escapeHtml(splitText) + '</td>' +
+        '<td class="tx-cell-amt" style="text-align:right;white-space:nowrap;">' +
           '<div style="font-weight:900;font-size:14.5px;color:#1E3A5F;">' + primaryAmt + '</div>' +
           '<div style="font-size:11.5px;color:var(--muted);">' + secondaryAmt + '</div>' +
           personalLine +
         '</td>' +
-        '<td style="text-align:right;white-space:nowrap;">' +
+        '<td class="tx-cell-actions" style="text-align:right;white-space:nowrap;">' +
           '<button type="button" class="btn" style="padding:4px 8px;font-size:11.5px;" onclick="openExpenseModal(\'' + exp.id + '\')">✏️</button> ' +
           '<button type="button" class="btn" style="padding:4px 8px;font-size:11.5px;color:#BE123C;" onclick="deleteExpense(\'' + exp.id + '\')">🗑️</button>' +
         '</td>' +
@@ -1901,7 +1901,7 @@
     }
     if (bannerEl) bannerEl.classList.toggle('active', isCouple);
     if (toggleBtn) toggleBtn.classList.toggle('on', isCouple);
-    if (toggleLbl) toggleLbl.textContent = isCouple ? '已開啟情侶合併（點擊切換個人）' : '一鍵開啟情侶合併結算';
+    if (toggleLbl) toggleLbl.textContent = isCouple ? '已開啟合併（切換個人）' : '一鍵開啟情侶合併';
     if (statePill) {
       statePill.textContent = isCouple ? '✅ 已開啟（按情侶銀包合併）' : '未開啟（按個人獨立計）';
       statePill.style.background = isCouple ? '#DCFCE7' : '#FCE7F3';
@@ -2678,8 +2678,8 @@
             var badge = ml.status === 'booked'
               ? '<span class="status-tag confirmed" style="font-size:10.5px;">🟢 已訂</span>'
               : '<span class="status-tag pending" style="font-size:10.5px;">🟡 待定</span>';
-            return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;">' +
-              '<div><strong>[' + escapeHtml(ml.type || '餐飲') + (ml.time ? ' ' + escapeHtml(ml.time) : '') + ']</strong> ' +
+            return '<div class="eat-meal-line" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;">' +
+              '<div style="min-width:0;word-break:break-word;"><strong>[' + escapeHtml(ml.type || '餐飲') + (ml.time ? ' ' + escapeHtml(ml.time) : '') + ']</strong> ' +
               escapeHtml(ml.text) + ' ' + badge + '</div>' +
               '<div style="display:flex;gap:4px;flex-shrink:0;">' +
                 '<a href="' + escapeHtml(mUrl) + '" target="_blank" rel="noopener" class="btn" style="padding:2px 8px;font-size:11px;text-decoration:none;">📍地圖</a>' +
@@ -2688,17 +2688,17 @@
             '</div>';
           }).join('');
 
-      return '<tr>' +
-        '<td style="white-space:nowrap;font-weight:900;color:#0369A1;">' + escapeHtml(d.icon || '❄️') + ' ' + escapeHtml(d.day) + '<div style="font-size:11px;color:var(--muted);font-weight:700;">' + escapeHtml(d.title || '') + '</div></td>' +
-        '<td>' + mealItemsHtml + '</td>' +
-        '<td style="text-align:right;white-space:nowrap;">' +
+      return '<tr class="eat-item-row">' +
+        '<td class="eat-cell-day" style="white-space:nowrap;font-weight:900;color:#0369A1;">' + escapeHtml(d.icon || '❄️') + ' ' + escapeHtml(d.day) + '<div style="font-size:11px;color:var(--muted);font-weight:700;">' + escapeHtml(d.title || '') + '</div></td>' +
+        '<td class="eat-cell-meals">' + mealItemsHtml + '</td>' +
+        '<td class="eat-cell-action" style="text-align:right;white-space:nowrap;">' +
           '<button type="button" class="btn btn-pink" style="padding:5px 11px;font-size:11.5px;" onclick="openMealModal(\'' + d.id + '\')">🍽️ ➕ 加餐廳 &amp; 時間</button>' +
         '</td>' +
       '</tr>';
     }).join('');
 
     wrap.innerHTML =
-      '<table class="tx-table">' +
+      '<table class="tx-table eat-table">' +
         '<thead><tr><th>日子</th><th>已排餐廳 &amp; 用餐時間</th><th style="text-align:right;">新增餐廳</th></tr></thead>' +
         '<tbody>' + rowsHtml + '</tbody>' +
       '</table>';
