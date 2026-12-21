@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#EBF6FF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="SHG Hokkaido" />
+  <link rel="icon" type="image/png" href="assets/apple_touch_icon.png" />
+  <link rel="apple-touch-icon" href="assets/apple_touch_icon.png" />
+  <title>SHG Hokkaido 2027 ❄️ Feb 8–16 · 8人旅費分帳・行程・清數</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <div class="wrap">
+    <!-- Single-Row Rounded Topbar (Saving App Architecture) -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="assets/mascots/ski.png" alt="北海道雪國企鵝" style="width:28px;height:28px;object-fit:contain;flex-shrink:0;" />
+        <span class="brand-title" id="tripTitleText">SHG Hokkaido 2027</span>
+        <span class="brand-pill" id="txCountBadge">0 筆</span>
+      </div>
+
+      <div class="top-right-wrap">
+        <button type="button" class="sync-live-pill" id="syncStatusPill" onclick="openModal('syncModal')" title="8人手機即時同步設定">
+          <span id="syncDot">🟢</span>
+          <span id="syncRoomLabel">SHG2027</span>
+        </button>
+
+        <button type="button" class="icon-gear-btn" id="gearMenuBtn" onclick="toggleSettingsMenu(event)" aria-label="設定選單">
+          <span>⚙️</span>
+          <span>設定</span>
+        </button>
+
+        <div class="settings-popover" id="settingsPopover" role="menu">
+          <div class="settings-menu-head">❄️ 北海道 8 人旅帳設定</div>
+          <button type="button" class="settings-menu-item" onclick="closeSettingsMenu(); openModal('rateBudgetModal')">
+            <span>💴</span><span>日圓匯率 &amp; 全團預算</span>
+          </button>
+          <button type="button" class="settings-menu-item" onclick="closeSettingsMenu(); openEmojiPickerModal()">
+            <span>😀</span><span>8人自選專屬 Emoji 頭像</span>
+          </button>
+          <button type="button" class="settings-menu-item" onclick="closeSettingsMenu(); openCoupleConfigModal()">
+            <span>💑</span><span>情侶合併銀包配對設定</span>
+          </button>
+          <button type="button" class="settings-menu-item" onclick="closeSettingsMenu(); openModal('syncModal')">
+            <span>📡</span><span>8人手機即時同步 / 分享連結</span>
+          </button>
+          <button type="button" class="settings-menu-item" onclick="closeSettingsMenu(); openModal('cloudSheetModal')">
+            <span>☁️</span><span>Google Sheet 永久雲端後台</span>
+          </button>
+          <button type="button" class="settings-menu-item" onclick="closeSettingsMenu(); openModal('iosInstallModal')">
+            <span>📱</span><span>加到 iPhone 主畫面教學</span>
+          </button>
+          <button type="button" class="settings-menu-item" id="snowToggleMenuBtn" onclick="toggleSnowEffect()">
+            <span>❄️</span><span id="snowToggleLabel">粉雪飄落特效：開</span>
+          </button>
+          <button type="button" class="settings-menu-item" id="soundToggleMenuBtn" onclick="toggleSoundEffect()">
+            <span>🔔</span><span id="soundToggleLabel">日系冬日鈴音：開</span>
+          </button>
+          <button type="button" class="settings-menu-item" onclick="closeSettingsMenu(); exportCSV()">
+            <span>📥</span><span>匯出 CSV 帳單明細</span>
+          </button>
+          <button type="button" class="settings-menu-item" onclick="closeSettingsMenu(); openModal('backupModal')">
+            <span>💾</span><span>JSON 備份匯出 / 匯入</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Interactive Hokkaido Snow Hero Stage -->
+    <section class="hero" aria-label="雪國企鵝應援舞台">
+      <div class="hero-main">
+        <div class="penguin-stage" id="penguinStage" onclick="pokeMascot(event)" title="點擊雪國企鵝打氣">
+          <img id="heroMascotImg" class="pg-img-bounce" src="assets/mascots/ski.png" alt="雪國企鵝吉祥物" />
+          <span class="poke-hint">戳我打氣 ❄️</span>
+        </div>
+
+        <div class="hero-speech">
+          <div class="speech-bubble">
+            <div class="costume-tag" id="heroCostumeTag">🎿 二世古 &amp; 留壽都粉雪企鵝 &amp; 雪之妖精</div>
+            <h1 class="speech-title" id="heroSpeechTitle">えらい！SHG Hokkaido 2027（Feb 8–16）準備就緒 ❄️</h1>
+            <p class="speech-sub" id="heroSpeechSub">Sapporo · Otaru · Rusutsu · Niseko · Lake Toya — 8人行程、雙幣分帳同最少次數清數一站式搞掂！</p>
+          </div>
+
+          <div class="apng-bar" aria-label="吉祥物動態應援與鈴音">
+            <button type="button" class="apng-chip" onclick="playApngCheer('clap.png', 'clap', '👏 拍手讚賞！大家記帳超齊整！', this)">👏 拍手讚賞</button>
+            <button type="button" class="apng-chip" onclick="playApngCheer('magic_hanamaru.png', 'hanamaru', '💮 大花丸印章！北海道美食同雪景滿分！', this)">💮 大花丸</button>
+            <button type="button" class="apng-chip" onclick="playApngCheer('clover_wave.png', 'suzu', '🍀 雪之妖精送上四葉草旅途平安祝福！', this)">🍀 旅途平安</button>
+            <button type="button" class="apng-chip" onclick="playApngCheer('cheer_jump.png', 'onsen', '♨️ 滑完粉雪浸登別溫泉，最高享受！', this)">🎉 雪國歡呼</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="wardrobe" id="wardrobeBar" aria-label="更換吉祥物北海道造型">
+        <!-- Populated by app.js -->
+      </div>
+    </section>
+
+    <!-- 8-Person Squad Filter & Live Net Balance Bar -->
+    <section class="squad-bar" id="squadBar" aria-label="8位團友篩選及即時結餘">
+      <!-- Populated by app.js -->
+    </section>
+
+    <!-- 4 Color-Topped KPI Cards -->
+    <section class="kpi-grid" aria-label="旅費與行程重點指標">
+      <article class="kpi-card sky">
+        <div class="kpi-head">
+          <span class="kpi-label" id="kpi1Label">❄️ 全團總開支</span>
+          <button type="button" class="btn" style="padding:2px 8px;font-size:11px;" onclick="openModal('rateBudgetModal')">預算</button>
+        </div>
+        <div class="kpi-val" id="kpi1Val">HK$0</div>
+        <div class="kpi-sub" id="kpi1Sub">¥0 円 · 人均 HK$0</div>
+        <div class="prog-track">
+          <div class="prog-bar" id="kpi1Bar" style="width:0%;background:linear-gradient(90deg,#38BDF8,#0284C7);"></div>
+        </div>
+      </article>
+
+      <article class="kpi-card pink">
+        <div class="kpi-head">
+          <span class="kpi-label" id="kpi2Label">⚖️ 8人對數狀態</span>
+          <div style="display:flex;gap:4px;align-items:center;">
+            <button type="button" class="btn" id="kpiCoupleQuickBtn" style="padding:2px 8px;font-size:11px;" onclick="toggleCoupleSettlementMode()" title="一鍵切換情侶合併銀包結算">💑 情侶合併</button>
+            <button type="button" class="btn" style="padding:2px 8px;font-size:11px;" onclick="switchView('settle')">清數 →</button>
+          </div>
+        </div>
+        <div class="kpi-val" id="kpi2Val">全部平手</div>
+        <div class="kpi-sub" id="kpi2Sub">目前無待清轉帳</div>
+        <div class="prog-track">
+          <div class="prog-bar" id="kpi2Bar" style="width:100%;background:linear-gradient(90deg,#F472B6,#EC4899);"></div>
+        </div>
+      </article>
+
+      <article class="kpi-card mint">
+        <div class="kpi-head">
+          <span class="kpi-label">💴 日圓匯率 &amp; 免稅</span>
+          <button type="button" class="btn" id="refreshRateBtn" style="padding:2px 8px;font-size:11px;" onclick="fetchLiveJpyRate()">🔄 更新</button>
+        </div>
+        <div class="kpi-val" id="kpi3Val">4.84</div>
+        <div class="kpi-sub" id="kpi3Sub">每 100 円 = HK$4.84 · 免稅 0 筆</div>
+        <div class="prog-track">
+          <div class="prog-bar" id="kpi3Bar" style="width:65%;background:linear-gradient(90deg,#34D399,#059669);"></div>
+        </div>
+      </article>
+
+      <article class="kpi-card purple">
+        <div class="kpi-head">
+          <span class="kpi-label">🗓️ 雪國行程 &amp; 分工</span>
+          <button type="button" class="btn" style="padding:2px 8px;font-size:11px;" onclick="switchView('itinerary')">查看 →</button>
+        </div>
+        <div class="kpi-val" id="kpi4Val">0 / 0</div>
+        <div class="kpi-sub" id="kpi4Sub">行程點與 8 人行前準備進度</div>
+        <div class="prog-track">
+          <div class="prog-bar" id="kpi4Bar" style="width:0%;background:linear-gradient(90deg,#A78BFA,#7C3AED);"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Primary View Switcher & Demo / Quick Actions -->
+    <section class="control-strip">
+      <div class="view-tabs" role="tablist">
+        <button type="button" class="v-tab active" data-view="ledger" onclick="switchView('ledger')">💴 旅費分帳</button>
+        <button type="button" class="v-tab" data-view="itinerary" onclick="switchView('itinerary')">🗓️ 雪國行程</button>
+        <button type="button" class="v-tab" data-view="checklist" onclick="switchView('checklist')">🎒 8人分工 &amp; 行李</button>
+        <button type="button" class="v-tab" data-view="settle" onclick="switchView('settle')">⚖️ 對數清數</button>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
+        <button type="button" class="btn" id="demoLoadBtn" onclick="loadHokkaidoDemo()">✨ 載入北海道 8 人示範帳單</button>
+        <button type="button" class="btn" id="demoClearBtn" hidden onclick="clearDemoExpenses()" style="border-color:#FDA4AF;color:#BE123C;background:#FFF1F2;">🗑️ 清空示範數據</button>
+        <button type="button" class="btn btn-primary" onclick="openExpenseModal()">➕ 快記分帳</button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1: EXPENSE LEDGER & CHARTS ==================== -->
+    <main id="view-ledger">
+      <div class="charts-grid">
+        <section class="panel" style="margin-bottom:0;">
+          <div class="panel-head">
+            <h2 class="panel-title">📊 <span id="barChartTitle">8人墊支 vs 應攤分 (HK$)</span></h2>
+            <div style="display:flex;gap:5px;">
+              <button type="button" class="btn" id="chartModeMemberBtn" onclick="setChartMode('member')" style="padding:4px 10px;font-size:11.5px;background:#E0F2FE;border-color:#38BDF8;color:#0369A1;">👥 按團友</button>
+              <button type="button" class="btn" id="chartModeDayBtn" onclick="setChartMode('day')" style="padding:4px 10px;font-size:11.5px;">📅 按日數</button>
+            </div>
+          </div>
+          <div class="bar-chart" id="mainBarChart"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);margin-top:8px;">
+            <span id="barChartLegend">點擊柱狀圖可快速篩選該團友或該日帳單</span>
+            <span id="barChartUnitHint">匯率：100 円 = HK$<span id="inlineRateHint">4.84</span></span>
+          </div>
+        </section>
+
+        <section class="panel" style="margin-bottom:0;">
+          <div class="panel-head">
+            <h2 class="panel-title">🦀 北海道消費類別</h2>
+            <button type="button" class="btn" id="clearCatFilterBtn" hidden onclick="setCategoryFilter('ALL')" style="padding:3px 9px;font-size:11px;">顯示全部</button>
+          </div>
+          <div class="cat-list" id="categoryBreakdownList"></div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">🧾 旅費分帳明細 <span id="activeFilterPill" class="pill" hidden style="background:#E0F2FE;color:#0369A1;"></span></h2>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" class="btn" onclick="openModal('ocrModal')">📸 影單辨識</button>
+            <button type="button" class="btn" onclick="exportCSV()">📥 匯出 CSV</button>
+            <button type="button" class="btn btn-primary" onclick="openExpenseModal()">➕ 新增一筆</button>
+          </div>
+        </div>
+
+        <div class="filters-row">
+          <input type="search" id="searchInput" class="inp" placeholder="🔍 搜尋店名／備註（例：二世古、達摩、壽司、租車）" oninput="renderAll()" style="flex:1;min-width:200px;" />
+          <select id="dayFilterSelect" class="sel" onchange="renderAll()">
+            <option value="ALL">📅 全部日子 (Feb 8–16)</option>
+            <option value="行前準備">✈️ 行前準備</option>
+            <option value="Day 1">Day 1 (8 Feb · 札幌)</option>
+            <option value="Day 2">Day 2 (9 Feb · 小樽)</option>
+            <option value="Day 3">Day 3 (10 Feb · 留壽都)</option>
+            <option value="Day 4">Day 4 (11 Feb · Ski 1)</option>
+            <option value="Day 5">Day 5 (12 Feb · Ski 2)</option>
+            <option value="Day 6">Day 6 (13 Feb · Ski 3)</option>
+            <option value="Day 7">Day 7 (14 Feb · Ski 4)</option>
+            <option value="Day 8">Day 8 (15 Feb · 洞爺湖)</option>
+            <option value="Day 9">Day 9 (16 Feb · 返港)</option>
+          </select>
+          <select id="catFilterSelect" class="sel" onchange="setCategoryFilter(this.value)">
+            <option value="ALL">🏷️ 全部類別</option>
+          </select>
+          <button type="button" class="btn" onclick="resetFilters()">重置篩選</button>
+        </div>
+
+        <div class="tx-table-wrap">
+          <table class="tx-table">
+            <thead>
+              <tr>
+                <th>日子 / 日期</th>
+                <th>項目 &amp; 類別</th>
+                <th>先付 (墊支)</th>
+                <th>分攤對象</th>
+                <th style="text-align:right;">金額 (¥ / HK$)</th>
+                <th style="text-align:right;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== VIEW 2: SNOWY ITINERARY (SHG HOKKAIDO 2027) ==================== -->
+    <section id="view-itinerary" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">🗓️ SHG Hokkaido 2027 · Feb 8–16 完整行程（Sapporo · Otaru · Rusutsu · Niseko · Lake Toya）</h2>
+            <p style="margin:4px 0 0;font-size:12.5px;color:var(--muted);">🟢 綠色代表已確認預訂 · 🟡 黃色代表待定（可隨時新增／修改景點、切換雪場、編輯午晚餐 Google Maps 連結，8 部手機即時同步）。</p>
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="openAddStopModal()">📍 ➕ 加行程 &amp; 時間</button>
+            <button type="button" class="btn btn-pink" onclick="openMealModal()">🍽️ ➕ 加餐廳 &amp; 時間</button>
+            <button type="button" class="btn" onclick="openDayModal()">📅 新增一日</button>
+          </div>
+        </div>
+
+        <div class="itin-subtabs" role="tablist">
+          <button type="button" class="itin-subtab active" data-itin-sub="days" onclick="switchItinSubtab('days')">📅 逐日行程 (9日)</button>
+          <button type="button" class="itin-subtab" data-itin-sub="overview" onclick="switchItinSubtab('overview')">✈️ 航班・租車・住宿總覽</button>
+          <button type="button" class="itin-subtab" data-itin-sub="eat" onclick="switchItinSubtab('eat')">🍽️ 9日餐飲總表 (Eat)</button>
+          <button type="button" class="itin-subtab" data-itin-sub="ski" onclick="switchItinSubtab('ski')">🎿 雪道攻略 &amp; 必玩亮點</button>
+        </div>
+
+        <!-- Sub-view A: 9-Day Cards -->
+        <div id="itin-sub-days">
+          <div class="day-filter-pills" id="itinDayFilterPills"></div>
+          <div class="day-cards-grid" id="itineraryGrid"></div>
+        </div>
+
+        <!-- Sub-view B: Flights, 2 Nissan 4WDs, Winter Drive Buffers & Stays Overview -->
+        <div id="itin-sub-overview" hidden>
+          <div class="overview-grid" id="itinOverviewGrid"></div>
+        </div>
+
+        <!-- Sub-view C: 9-Day Lunch & Dinner Matrix -->
+        <div id="itin-sub-eat" hidden>
+          <div class="tx-table-wrap" id="itinEatTableWrap"></div>
+        </div>
+
+        <!-- Sub-view D: 2+2 Ski Slopes Guide & Seasonal Highlights -->
+        <div id="itin-sub-ski" hidden>
+          <div class="overview-grid" id="itinSkiHighlightsGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: 8-PERSON DUTIES & PACKING ==================== -->
+    <section id="view-checklist" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">🎒 8人行前分工 &amp; 零下防寒裝備清單</h2>
+            <p style="margin:4px 0 0;font-size:12.5px;color:var(--muted);">點擊上方團友頭像可只睇自己負責嘅項目；勾選後自動同步至全團手機。</p>
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+            <select id="taskGroupFilter" class="sel" onchange="renderChecklist()">
+              <option value="ALL">全部清單</option>
+              <option value="booking">📋 8人訂位 &amp; 行前分工</option>
+              <option value="packing">🧤 北海道零下防寒裝備</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px;background:#F4F9FF;padding:11px;border-radius:16px;border:1.5px solid var(--line);">
+          <input type="text" id="newTaskTitleInput" class="inp" placeholder="新增分工或必帶物品（例：預約二世古教練、買暖包 40 個）" style="flex:1;min-width:210px;" />
+          <select id="newTaskCategorySelect" class="sel">
+            <option value="booking">📋 訂位 / 分工</option>
+            <option value="packing">🧤 防寒 / 行李</option>
+          </select>
+          <select id="newTaskAssigneeSelect" class="sel"></select>
+          <button type="button" class="btn btn-primary" onclick="addChecklistItem()">➕ 加入清單</button>
+        </div>
+
+        <div class="checklist-grid" id="checklistGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: 8-PERSON SETTLE UP ==================== -->
+    <section id="view-settle" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title" id="settleMainTitle">⚖️ 8人最少次數清數方案（PayMe / FPS 一鍵複製）</h2>
+            <p style="margin:4px 0 0;font-size:12.5px;color:var(--muted);" id="settleMainSub">系統已自動對沖全團互欠帳項，壓縮至最少轉帳筆數；過數後按「標記已過數」即自動扣減結餘。</p>
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-pink" onclick="copyWhatsAppSettlement()">📋 複製 WhatsApp 清數清單</button>
+            <button type="button" class="btn" onclick="openModal('syncModal')">📡 同步給 8 位團友</button>
+          </div>
+        </div>
+
+        <!-- 1-Click Couple Combined Settlement Banner -->
+        <div class="couple-banner" id="coupleSettleBanner">
+          <div style="flex:1;min-width:230px;">
+            <div style="font-size:14px;font-weight:900;color:#9D174D;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span>💑 情侶合併銀包結算</span>
+              <span class="pill" id="coupleModeStatePill" style="background:#FCE7F3;color:#BE185D;font-size:11px;">未開啟（個人獨立計）</span>
+            </div>
+            <div id="coupleSavingHint" style="font-size:12px;color:var(--muted);margin-top:3px;">
+              開啟後自動將每對情侶合併為同一銀包對沖互欠，兩個人夾埋只需出一筆 PayMe / FPS！
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+            <button type="button" class="couple-switch-btn" id="coupleToggleMainBtn" onclick="toggleCoupleSettlementMode()">
+              <span>💑</span><span id="coupleToggleMainLbl">一鍵開啟情侶合併</span>
+            </button>
+            <button type="button" class="btn" onclick="openCoupleConfigModal()" title="自訂情侶配對與代表收付人">⚙️ 配對設定</button>
+          </div>
+        </div>
+
+        <div id="settleTransfersList" class="settle-grid" style="margin-bottom:18px;"></div>
+
+        <div id="settledHistoryWrap" hidden style="margin-top:14px;padding-top:14px;border-top:1.5px dashed var(--line);">
+          <div style="font-size:13px;font-weight:900;color:#065F46;margin-bottom:8px;">✅ 已記錄過數清數紀錄</div>
+          <div id="settledHistoryList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="coupleWalletsPanel" hidden>
+        <div class="panel-head">
+          <h2 class="panel-title">💑 情侶合併銀包總覽（點擊「代表收付」可切換由邊位過數）</h2>
+          <span style="font-size:12px;color:var(--muted);">內部互欠已自動對沖免過數</span>
+        </div>
+        <div class="settle-grid" id="coupleWalletsGrid"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">👥 8位團友個人墊支 &amp; 應攤分總覽</h2>
+          <span style="font-size:12px;color:var(--muted);">正數 (+) = 應收回港幣 · 負數 (-) = 應補回港幣</span>
+        </div>
+        <div class="settle-grid" id="memberBalancesGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Fixed 4-Button Watercolor Bottom Dock (Saving App Signature) -->
+  <nav class="bottom-dock" aria-label="底部快捷導航">
+    <button type="button" class="dock-btn dock-primary" id="dockBtnAdd" onclick="openExpenseModal()">
+      <span class="dock-pg-ico"><img src="assets/nav/nav_add.png" alt="快記分帳" /></span>
+      <span class="dock-lbl">快記分帳</span>
+    </button>
+    <button type="button" class="dock-btn" id="dockBtnOcr" onclick="openModal('ocrModal')">
+      <span class="dock-pg-ico"><img src="assets/nav/nav_ocr.png" alt="影單辨識" /></span>
+      <span class="dock-lbl">影單辨識</span>
+    </button>
+    <button type="button" class="dock-btn" id="dockBtnPlan" onclick="switchView('itinerary')">
+      <span class="dock-pg-ico"><img src="assets/nav/nav_plan.png" alt="雪國行程" /></span>
+      <span class="dock-lbl">雪國行程</span>
+    </button>
+    <button type="button" class="dock-btn" id="dockBtnSettle" onclick="switchView('settle')">
+      <span class="dock-pg-ico"><img src="assets/nav/nav_settle.png" alt="8人清數" /></span>
+      <span class="dock-lbl">8人清數</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL 1: ADD / EDIT EXPENSE ==================== -->
+  <div class="modal-backdrop" id="expenseModal" onclick="backdropClose(event, 'expenseModal')">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="expenseModalTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="expenseModalTitle">💴 新增北海道旅費分帳</h3>
+        <button type="button" class="close-btn" onclick="closeModal('expenseModal')">✕</button>
+      </div>
+
+      <form id="expenseForm" onsubmit="saveExpenseForm(event)">
+        <input type="hidden" id="expIdInput" value="" />
+
+        <div class="form-grid">
+          <div class="field">
+            <label>幣別 &amp; 金額</label>
+            <div style="display:flex;gap:6px;">
+              <select id="expCurrencyInput" class="sel" style="width:104px;font-weight:900;" onchange="updateExpenseLiveCalc()">
+                <option value="JPY">¥ 日圓</option>
+                <option value="HKD">HK$ 港幣</option>
+              </select>
+              <input type="number" id="expAmountInput" class="inp" step="0.01" min="0.01" required placeholder="例如 16800" oninput="updateExpenseLiveCalc()" style="font-weight:900;font-size:16px;" />
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;">
+              <button type="button" class="btn" style="padding:2px 8px;font-size:11px;" onclick="bumpExpAmount(1000)">+1,000</button>
+              <button type="button" class="btn" style="padding:2px 8px;font-size:11px;" onclick="bumpExpAmount(5000)">+5,000</button>
+              <button type="button" class="btn" style="padding:2px 8px;font-size:11px;" onclick="bumpExpAmount(10000)">+10,000</button>
+              <span id="expConvertedPreview" style="font-size:11.5px;font-weight:800;color:#0284C7;margin-left:auto;align-self:center;">≈ HK$0.00</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>項目名稱 / 店舖</label>
+            <input type="text" id="expTitleInput" class="inp" required placeholder="例：札幌成吉思汗達摩烤肉 / 二世古纜車券" />
+            <label style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;cursor:pointer;color:#059669;">
+              <input type="checkbox" id="expTaxFreeInput" style="width:auto;" />
+              <span>🛍️ 此單已享日本 10% Tax-Free 免稅</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>行程日數 &amp; 日期</label>
+            <div style="display:flex;gap:6px;">
+              <select id="expDayInput" class="sel" style="width:148px;">
+                <option value="行前準備">✈️ 行前準備</option>
+                <option value="Day 1" selected>Day 1 (8 Feb)</option>
+                <option value="Day 2">Day 2 (9 Feb)</option>
+                <option value="Day 3">Day 3 (10 Feb)</option>
+                <option value="Day 4">Day 4 (11 Feb)</option>
+                <option value="Day 5">Day 5 (12 Feb)</option>
+                <option value="Day 6">Day 6 (13 Feb)</option>
+                <option value="Day 7">Day 7 (14 Feb)</option>
+                <option value="Day 8">Day 8 (15 Feb)</option>
+                <option value="Day 9">Day 9 (16 Feb)</option>
+              </select>
+              <input type="date" id="expDateInput" class="inp" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>北海道消費類別</label>
+            <select id="expCatInput" class="sel"></select>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label>💳 邊個俾錢先（墊支團友）</label>
+          <div class="split-chips" id="expPayerChips"></div>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;">
+            <label style="margin:0;">⚖️ 點樣分攤？</label>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="splitModeAllBtn" onclick="setSplitMode('all')" style="padding:3px 10px;font-size:11.5px;">全員 8 人平分</button>
+              <button type="button" class="btn" id="splitModeSubsetBtn" onclick="setSplitMode('subset')" style="padding:3px 10px;font-size:11.5px;">揀人平分</button>
+              <button type="button" class="btn" id="splitModeSharesBtn" onclick="setSplitMode('shares')" style="padding:3px 10px;font-size:11.5px;">自訂份數 / 金額</button>
+            </div>
+          </div>
+
+          <div id="splitSubsetToolbar" hidden style="display:flex;gap:6px;margin-bottom:6px;">
+            <button type="button" class="btn" style="padding:2px 9px;font-size:11px;" onclick="selectAllParticipants(true)">全選 8 人</button>
+            <button type="button" class="btn" style="padding:2px 9px;font-size:11px;" onclick="selectAllParticipants(false)">清空重揀</button>
+          </div>
+
+          <div id="splitParticipantsBox"></div>
+          <div id="splitPerPersonSummary" style="margin-top:8px;padding:8px 12px;border-radius:12px;background:#F0F9FF;border:1.5px solid #BAE6FD;font-size:12.5px;font-weight:800;color:#0369A1;">
+            全員 8 人平分 · 每人 HK$0.00 (¥0)
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:14px;">
+          <label>備註（選填，例如：包雪具租借／已扣優惠券）</label>
+          <input type="text" id="expNoteInput" class="inp" placeholder="選填備註..." />
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn" onclick="closeModal('expenseModal')">取消</button>
+          <button type="submit" class="btn btn-primary" style="padding:9px 20px;font-size:14px;">💾 儲存分帳</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: JAPANESE RECEIPT PHOTO / SMART PARSER ==================== -->
+  <div class="modal-backdrop" id="ocrModal" onclick="backdropClose(event, 'ocrModal')">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ocrModalTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="ocrModalTitle">📸 日本收據相片 / 文字智能辨識</h3>
+        <button type="button" class="close-btn" onclick="closeModal('ocrModal')">✕</button>
+      </div>
+
+      <p style="font-size:12.5px;color:var(--muted);margin-top:0;">
+        影低北海道餐廳、藥妝或便利店收據（支援手機相機直接拍攝，或貼上收據文字／PayMe 訊息），自動擷取日圓總額（合計／税込）、店名與免稅標記並帶入分帳表。
+      </p>
+
+      <div class="ocr-dropzone" onclick="document.getElementById('receiptFileInput').click()">
+        <input type="file" id="receiptFileInput" accept="image/*" hidden onchange="handleReceiptImage(event)" />
+        <div style="font-size:28px;margin-bottom:4px;">📷</div>
+        <div style="font-weight:900;color:#0369A1;font-size:14px;">點擊拍攝或上傳日本收據相片</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">支援 JPG / PNG / HEIC · 相片只留喺你部手機瀏覽器處理</div>
+      </div>
+
+      <div id="receiptPreviewWrap" hidden style="margin-top:12px;text-align:center;">
+        <img id="receiptPreviewImg" alt="收據預覽" style="max-height:190px;max-width:100%;border-radius:14px;border:2px solid #BAE6FD;" />
+      </div>
+
+      <div class="field" style="margin-top:12px;">
+        <label>貼上日本收據文字／信用卡 SMS（或用 iPhone「原況文字 Live Text」掃描貼上）</label>
+        <textarea id="ocrRawTextInput" class="inp" rows="4" placeholder="例：&#10;サッポロクラシック 成吉思汗だるま&#10;免税 Tax-Free&#10;合計 ¥28,400"></textarea>
+      </div>
+
+      <details style="margin-top:10px;background:#F8FBFF;border:1.5px solid var(--line);border-radius:14px;padding:8px 12px;font-size:12px;">
+        <summary style="cursor:pointer;font-weight:800;color:#1E3A5F;">✨ 選用：填入個人 Gemini API Key 直接 AI 讀相片收據（只存本機瀏覽器）</summary>
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+          <input type="password" id="geminiKeyInput" class="inp" placeholder="AIza... (只儲存在本機 localStorage)" style="flex:1;min-width:200px;font-size:12px;" />
+          <button type="button" class="btn" onclick="saveLocalGeminiKey()">儲存 Key</button>
+          <button type="button" class="btn btn-primary" id="aiVisionBtn" onclick="analyzeReceiptWithGemini()">🤖 AI 讀相片</button>
+        </div>
+      </details>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap;">
+        <button type="button" class="btn" onclick="fillSampleJapaneseReceipt()">試試日本收據範例</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" onclick="closeModal('ocrModal')">關閉</button>
+          <button type="button" class="btn btn-primary" onclick="parseReceiptTextToForm()">➡️ 擷取並帶入分帳表</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: EXCHANGE RATE & BUDGET ==================== -->
+  <div class="modal-backdrop" id="rateBudgetModal" onclick="backdropClose(event, 'rateBudgetModal')">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title">💴 日圓匯率 &amp; 北海道全團預算</h3>
+        <button type="button" class="close-btn" onclick="closeModal('rateBudgetModal')">✕</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>每 100 日圓兌港幣 (100 JPY = ? HKD)</label>
+          <div style="display:flex;gap:6px;">
+            <input type="number" id="ratePer100Input" class="inp" step="0.001" min="1" max="15" />
+            <button type="button" class="btn" onclick="fetchLiveJpyRate(true)">🔄 實時匯率</button>
+          </div>
+          <div id="rateSourceText" style="font-size:11.5px;color:var(--muted);margin-top:5px;">
+            預設實證匯率：100 JPY = HK$4.84（XE / Wise 2026-12-15 中間價）
+          </div>
+        </div>
+
+        <div class="field">
+          <label>全團 8 人總預算 (HK$)</label>
+          <input type="number" id="budgetHkdInput" class="inp" step="500" min="1000" />
+          <div style="font-size:11.5px;color:var(--muted);margin-top:5px;">
+            用於計算首頁「全團總開支」進度條（不包括個人機票亦可自行調整）
+          </div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:14px;">
+        <label>旅程標題</label>
+        <input type="text" id="tripNameInput" class="inp" maxlength="36" placeholder="北海道雪國旅帳" />
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="btn" onclick="closeModal('rateBudgetModal')">取消</button>
+        <button type="button" class="btn btn-primary" onclick="saveRateAndBudget()">💾 儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: 8-PHONE LIVE SYNC ==================== -->
+  <div class="modal-backdrop" id="syncModal" onclick="backdropClose(event, 'syncModal')">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title">📡 8人手機即時同步房間</h3>
+        <button type="button" class="close-btn" onclick="closeModal('syncModal')">✕</button>
+      </div>
+
+      <p style="font-size:12.5px;color:var(--muted);margin-top:0;">
+        Aaron、Gerri、Michael、Rachel、Brose、Pearl、KD、Karen 只要打開同一條帶有房號嘅連結，任何一部手機新增分帳、勾選行程或標記已過數，其他團友在線即自動合併更新！
+      </p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>專屬同步房號（建議加私人暗號防撞名）</label>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="syncRoomInput" class="inp" maxlength="28" style="font-weight:900;letter-spacing:0.5px;" />
+            <button type="button" class="btn btn-primary" onclick="applySyncRoom()">切換房號</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>目前連線狀態</label>
+          <div id="syncModalStatusText" style="padding:9px 12px;border-radius:12px;background:#ECFDF5;border:1.5px solid #A7F3D0;font-size:12.5px;font-weight:800;color:#065F46;">
+            連線檢查中...
+          </div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:14px;">
+        <label>WhatsApp 群組分享連結（8人點開即入同一個帳本）</label>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="shareRoomUrlInput" class="inp" readonly onclick="this.select()" />
+          <button type="button" class="btn btn-pink" onclick="copyShareRoomLink()">📋 複製連結</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn" onclick="broadcastFullSyncNow()">🔄 立即推送本機最新帳本</button>
+        <button type="button" class="btn" onclick="closeModal('syncModal')">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: GOOGLE SHEET CLOUD SYNC ==================== -->
+  <div class="modal-backdrop" id="cloudSheetModal" onclick="backdropClose(event, 'cloudSheetModal')">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title">☁️ Google Sheet 永久雲端備份後台</h3>
+        <button type="button" class="close-btn" onclick="closeModal('cloudSheetModal')">✕</button>
+      </div>
+
+      <p style="font-size:12.5px;color:var(--muted);margin-top:0;">
+        同儲蓄 App 一樣支援 Google Sheets 24/7 永久儲存：將資料夾內附送嘅 <code>Code.gs</code> 貼入 Google 試算表「擴充功能 → Apps Script」並部署為網頁應用程式，再貼上網址即可雙向同步並自動生成整齊試算表帳本。
+      </p>
+
+      <div class="field" style="margin-bottom:12px;">
+        <label>Apps Script Web App URL (<code>https://script.google.com/macros/s/.../exec</code>)</label>
+        <input type="url" id="gasUrlInput" class="inp" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+
+      <div id="gasSyncStatusBox" style="font-size:12px;color:var(--muted);margin-bottom:14px;">
+        未連接 Google Sheet（目前使用本機儲存 + 8人即時同步頻道）。
+      </div>
+
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn" onclick="pullFromGoogleSheet()">⬇️ 從雲端拉取合併</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" onclick="closeModal('cloudSheetModal')">關閉</button>
+          <button type="button" class="btn btn-primary" onclick="saveAndPushGoogleSheet()">☁️ 儲存並立即同步</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: ADD / EDIT ITINERARY STOP & TIME ==================== -->
+  <div class="modal-backdrop" id="stopModal" onclick="backdropClose(event, 'stopModal')">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title" id="stopModalTitle">📍 新增行程景點 &amp; 時間</h3>
+        <button type="button" class="close-btn" onclick="closeModal('stopModal')">✕</button>
+      </div>
+
+      <form onsubmit="saveItineraryStop(event)">
+        <input type="hidden" id="stopEditIdInput" value="" />
+        <div class="form-grid">
+          <div class="field">
+            <label>所屬日數</label>
+            <select id="stopDaySelect" class="sel" onchange="renderStopQuickSuggestions()"></select>
+          </div>
+          <div class="field">
+            <label>時間（可自由輸入或點下方快捷時間）</label>
+            <input type="text" id="stopTimeInput" class="inp" placeholder="例：10:30 / 12:40 / 下午" required />
+            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;">
+              <button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="setQuickInputVal('stopTimeInput','09:30')">09:30</button>
+              <button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="setQuickInputVal('stopTimeInput','11:00')">11:00</button>
+              <button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="setQuickInputVal('stopTimeInput','12:40')">12:40</button>
+              <button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="setQuickInputVal('stopTimeInput','14:30')">14:30</button>
+              <button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="setQuickInputVal('stopTimeInput','16:30')">16:30</button>
+              <button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="setQuickInputVal('stopTimeInput','18:00')">18:00</button>
+              <button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="setQuickInputVal('stopTimeInput','20:30')">20:30</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="stopQuickSuggestionsWrap" style="margin-bottom:10px;background:#F4FAFF;border:1.5px solid #BAE6FD;border-radius:13px;padding:8px 10px;">
+          <div style="font-size:11.5px;font-weight:800;color:#0369A1;margin-bottom:5px;">✨ Sapporo / Otaru / 洞爺湖 熱門行程一鍵填入（點擊即可再自行改時間）：</div>
+          <div id="stopQuickSuggestionsBox" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+        </div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label>自選此站 Emoji 圖示（可點選或用鍵盤直接輸入任何 Emoji）</label>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;">
+            <input type="text" id="stopIconInput" class="inp" value="📍" maxlength="8" style="width:74px;text-align:center;font-size:20px;padding:5px;" />
+            <span style="font-size:12px;color:var(--muted);">點下面一鍵揀，或直接打你自己鍾意嘅 Emoji</span>
+          </div>
+          <div class="emoji-picker-grid" id="stopEmojiPickerGrid" style="max-height:104px;"></div>
+        </div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label>景點 / 活動名稱</label>
+          <input type="text" id="stopPlaceInput" class="inp" placeholder="例：小樽水族館企鵝雪中散步 / 洞爺湖筒倉展望台" required />
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label>備註 / 預約編號（選填）</label>
+            <input type="text" id="stopNoteInput" class="inp" placeholder="例：12:40 場次 / 免費泊車" />
+          </div>
+          <div class="field">
+            <label>Google Maps 連結（選填，留空亦會自動搜尋）</label>
+            <input type="url" id="stopUrlInput" class="inp" placeholder="https://maps.app.goo.gl/..." />
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn" onclick="closeModal('stopModal')">取消</button>
+          <button type="submit" class="btn btn-primary" id="stopSubmitBtn">💾 儲存行程點</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6B: ADD / EDIT ITINERARY DAY ==================== -->
+  <div class="modal-backdrop" id="dayModal" onclick="backdropClose(event, 'dayModal')">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title" id="dayModalTitle">📅 新增行程日</h3>
+        <button type="button" class="close-btn" onclick="closeModal('dayModal')">✕</button>
+      </div>
+      <form onsubmit="saveItineraryDayModal(event)">
+        <input type="hidden" id="dayEditIdInput" value="" />
+        <div class="form-grid">
+          <div class="field">
+            <label>日數標籤 &amp; 自選 Emoji</label>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="dayIconInput" class="inp" value="❄️" maxlength="8" style="width:68px;text-align:center;font-size:19px;" />
+              <input type="text" id="dayLabelInput" class="inp" placeholder="例：Day 1 (12/20)" required />
+            </div>
+          </div>
+          <div class="field">
+            <label>地區 / 路線（選填）</label>
+            <input type="text" id="dayAreaInput" class="inp" placeholder="例：新千歲 → 札幌" />
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>點選此日代表 Emoji（或喺上面格仔直接打任何 Emoji）</label>
+          <div class="emoji-picker-grid" id="dayEmojiPickerGrid" style="max-height:112px;"></div>
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <label>當日主題（選填）</label>
+          <input type="text" id="dayTitleInput" class="inp" placeholder="例：Arrive CTS &amp; Sapporo" />
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <label>當晚住宿 Stay（選填）</label>
+          <input type="text" id="dayStayInput" class="inp" placeholder="例：Mineta, Rusutsu Resort (4BR chalet · 8 guests)" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn" onclick="closeModal('dayModal')">取消</button>
+          <button type="submit" class="btn btn-primary">💾 儲存行程日</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6C: ADD / EDIT RESTAURANT, TIME & GOOGLE MAPS LINK ==================== -->
+  <div class="modal-backdrop" id="mealModal" onclick="backdropClose(event, 'mealModal')">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title" id="mealModalTitle">🍽️ 新增 / 編輯餐廳 &amp; 用餐時間</h3>
+        <button type="button" class="close-btn" onclick="closeModal('mealModal')">✕</button>
+      </div>
+      <form onsubmit="saveMealModal(event)">
+        <input type="hidden" id="mealEditIdInput" value="" />
+        <div class="form-grid">
+          <div class="field">
+            <label>所屬日數</label>
+            <select id="mealDaySelect" class="sel" onchange="renderMealQuickSuggestions()"></select>
+          </div>
+          <div class="field">
+            <label>餐別 &amp; 訂位狀態</label>
+            <div style="display:flex;gap:6px;">
+              <select id="mealTypeInput" class="sel">
+                <option value="午餐">🍽️ 午餐</option>
+                <option value="晚餐" selected>🍷 晚餐</option>
+                <option value="早餐">🍳 早餐</option>
+                <option value="下午茶">🍰 下午茶</option>
+                <option value="宵夜">🍺 宵夜</option>
+              </select>
+              <select id="mealStatusInput" class="sel">
+                <option value="pending">🟡 待定 / 想食</option>
+                <option value="booked">🟢 已訂位</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label>用餐時間（可自由輸入或點下方快捷時間）</label>
+          <input type="text" id="mealTimeInput" class="inp" placeholder="例：12:30 / 18:30 / 19:30" />
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;">
+            <button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="setQuickInputVal('mealTimeInput','11:30')">11:30</button>
+            <button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="setQuickInputVal('mealTimeInput','12:30')">12:30</button>
+            <button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="setQuickInputVal('mealTimeInput','13:30')">13:30</button>
+            <button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="setQuickInputVal('mealTimeInput','15:30')">15:30</button>
+            <button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="setQuickInputVal('mealTimeInput','18:00')">18:00</button>
+            <button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="setQuickInputVal('mealTimeInput','19:00')">19:00</button>
+            <button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="setQuickInputVal('mealTimeInput','20:00')">20:00</button>
+            <button type="button" class="btn" style="padding:2px 7px;font-size:10.5px;" onclick="setQuickInputVal('mealTimeInput','21:30')">21:30</button>
+          </div>
+        </div>
+
+        <div id="mealQuickSuggestionsWrap" style="margin-bottom:10px;background:#FFF5F9;border:1.5px solid #FBCFE8;border-radius:13px;padding:8px 10px;">
+          <div style="font-size:11.5px;font-weight:800;color:#BE185D;margin-bottom:5px;">✨ Sapporo / Otaru / 洞爺湖 / 留壽都 熱門餐廳一鍵填入：</div>
+          <div id="mealQuickSuggestionsBox" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+        </div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label>餐廳名稱 &amp; 電話／備註</label>
+          <input type="text" id="mealTextInput" class="inp" required placeholder="例：成吉思汗だるま / 望羊蹄餐廳 / LeTAO 本店" />
+        </div>
+        <div class="field" style="margin-bottom:14px;">
+          <label>Google Maps 連結（選填，留空亦會自動建立地圖搜尋連結）</label>
+          <input type="url" id="mealUrlInput" class="inp" placeholder="https://maps.app.goo.gl/..." />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn" onclick="closeModal('mealModal')">取消</button>
+          <button type="submit" class="btn btn-pink">💾 儲存餐廳 &amp; 時間</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 7: iOS HOME SCREEN GUIDE ==================== -->
+  <div class="modal-backdrop" id="iosInstallModal" onclick="backdropClose(event, 'iosInstallModal')">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title">📱 加到 iPhone / Android 主畫面</h3>
+        <button type="button" class="close-btn" onclick="closeModal('iosInstallModal')">✕</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:12px;">
+        <img src="assets/apple_touch_icon.png" alt="北海道旅帳 App Icon" style="width:64px;height:64px;border-radius:16px;box-shadow:var(--shadow);" />
+        <div style="font-size:13px;color:var(--ink);">
+          <strong>北海道雪國旅帳</strong> 已內置專屬雪國企鵝 App Icon，加到手機主畫面後可全螢幕一按即開：
+        </div>
+      </div>
+      <ol style="font-size:13px;line-height:1.75;color:var(--ink);padding-left:20px;">
+        <li>用 iPhone <strong>Safari</strong> 打開你們嘅專屬同步連結（含 <code>?room=...</code>）。</li>
+        <li>點底部中間嘅 <strong>「分享」按鈕</strong>（向上箭咀方框）。</li>
+        <li>向下滑動揀選 <strong>「加入主畫面 (Add to Home Screen)」</strong> → 按右上角「新增」。</li>
+        <li>8 位團友各自加到主畫面，去到北海道落雪戴住手套都可一秒快記円數！</li>
+      </ol>
+      <div style="text-align:right;">
+        <button type="button" class="btn btn-primary" onclick="closeModal('iosInstallModal')">明白晒 ❄️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 8: JSON BACKUP ==================== -->
+  <div class="modal-backdrop" id="backupModal" onclick="backdropClose(event, 'backupModal')">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 class="modal-title">💾 完整帳本 JSON 備份匯出 / 匯入</h3>
+        <button type="button" class="close-btn" onclick="closeModal('backupModal')">✕</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:0;">
+        匯出包含所有旅費分帳、清數紀錄、雪國行程與 8 人分工清單嘅 JSON 檔案；匯入時會智能合併唔會覆蓋其他單據。
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <button type="button" class="btn btn-primary" onclick="downloadJsonBackup()">⬇️ 下載 JSON 完整備份</button>
+        <button type="button" class="btn" onclick="document.getElementById('importJsonFile').click()">⬆️ 揀選 JSON 檔案合併匯入</button>
+        <input type="file" id="importJsonFile" accept=".json,application/json" hidden onchange="importJsonBackup(event)" />
+      </div>
+      <div style="border-top:1.5px dashed var(--line);padding-top:12px;display:flex;justify-content:space-between;align-items:center;">
+        <button type="button" class="btn" style="border-color:#FDA4AF;color:#BE123C;background:#FFF1F2;" onclick="resetAllTripData()">⚠️ 清空全部帳單重頭開始</button>
+        <button type="button" class="btn" onclick="closeModal('backupModal')">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 9: COUPLE PAIRING CONFIG ==================== -->
+  <div class="modal-backdrop" id="coupleConfigModal" onclick="backdropClose(event, 'coupleConfigModal')">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="coupleConfigModalTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="coupleConfigModalTitle">💑 情侶合併銀包配對設定</h3>
+        <button type="button" class="close-btn" onclick="closeModal('coupleConfigModal')">✕</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:0;">
+        自由設定哪幾組團友合併同一個銀包結算，並揀選每對由邊位代表收發 PayMe / FPS（未勾選入任何組別嘅團友會自動按個人獨立結算）。
+      </p>
+      <div id="couplePairsEditorBox" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn" onclick="resetDefaultCouplePairs()">🔄 還原預設 4 對配對</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" onclick="closeModal('coupleConfigModal')">取消</button>
+          <button type="button" class="btn btn-primary" onclick="saveCoupleConfigModal()">💾 儲存配對</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 10: 8-TRAVELER CUSTOM EMOJI PICKER ==================== -->
+  <div class="modal-backdrop" id="emojiModal" onclick="backdropClose(event, 'emojiModal')">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="emojiModalTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="emojiModalTitle">😀 8位團友自選專屬 Emoji 頭像</h3>
+        <button type="button" class="close-btn" onclick="closeModal('emojiModal')">✕</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-top:0;">
+        先點選你個名，再喺下面揀鍾意嘅 Emoji，或者直接喺你個名隔離格仔用手機／電腦鍵盤輸入<strong>任何 Emoji</strong>（儲存後 8 部手機即時同步更新）！
+      </p>
+
+      <div class="split-chips" id="emojiMemberCardsGrid" style="margin-bottom:12px;"></div>
+
+      <div class="field" style="margin-bottom:14px;">
+        <label id="emojiPaletteTargetLabel">點選 Emoji 套用至：Aaron</label>
+        <div class="emoji-picker-grid" id="memberEmojiPaletteGrid"></div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <span style="font-size:11.5px;color:var(--muted);">💡 提示：直接點團友右邊輸入框可打任何自訂 Emoji</span>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" onclick="closeModal('emojiModal')">取消</button>
+          <button type="button" class="btn btn-primary" onclick="saveMemberEmojisModal()">💾 儲存全團 Emoji</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox" role="status" aria-live="polite"></div>
+
+  <script src="assets/mqtt.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
