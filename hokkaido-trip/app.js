@@ -10,7 +10,7 @@
   var GEMINI_KEY_STORAGE = 'hokkaido_trip_local_gemini_key';
   var DEFAULT_EMPIRICAL_RATE_100 = 4.84; // XE / Wise mid-market verified 2026-12-15 (100 JPY = 4.84 HKD)
   var ITINERARY_SEED_VERSION = 202702081;
-  var DEFAULT_GAS_URL = ''; // Paste deployed Google Apps Script Web App URL (/exec) here for zero-config 8-phone Google Drive Sheet sync
+  var DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzv1jV3s-g0dRSeayqR8igN5GttGz7kNOPrV62VanTOYzRVoFgBTiuHKn91lvAnMC7aBw/exec';
 
   var MEMBERS = [
     { id: 'Aaron',   name: 'Aaron',   icon: '🎿', defaultIcon: '🎿', color: '#0284C7', soft: '#E0F2FE' },
