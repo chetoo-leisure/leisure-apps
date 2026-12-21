@@ -10,6 +10,7 @@
   var GEMINI_KEY_STORAGE = 'hokkaido_trip_local_gemini_key';
   var DEFAULT_EMPIRICAL_RATE_100 = 4.84; // XE / Wise mid-market verified 2026-12-15 (100 JPY = 4.84 HKD)
   var ITINERARY_SEED_VERSION = 202702081;
+  var DEFAULT_GAS_URL = ''; // Paste deployed Google Apps Script Web App URL (/exec) here for zero-config 8-phone Google Drive Sheet sync
 
   var MEMBERS = [
     { id: 'Aaron',   name: 'Aaron',   icon: '🎿', defaultIcon: '🎿', color: '#0284C7', soft: '#E0F2FE' },
@@ -384,6 +385,12 @@
     var roomFromUrl = (urlParams.get('room') || '').trim().replace(/[^A-Za-z0-9_-]/g, '').slice(0, 28);
     if (roomFromUrl) {
       base.settings.roomCode = roomFromUrl;
+    }
+    var gasFromUrl = (urlParams.get('gas') || '').trim();
+    if (gasFromUrl && /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec/.test(gasFromUrl)) {
+      base.settings.gasUrl = gasFromUrl;
+    } else if (!base.settings.gasUrl && DEFAULT_GAS_URL) {
+      base.settings.gasUrl = DEFAULT_GAS_URL;
     }
     if (!Array.isArray(base.settings.couplePairs) || !base.settings.couplePairs.length) {
       base.settings.couplePairs = buildDefaultCouplePairs();
@@ -3465,6 +3472,7 @@
           coupleMode: !!state.settings.coupleMode,
           couplePairs: state.settings.couplePairs,
           memberIcons: state.settings.memberIcons,
+          gasUrl: getEffectiveGasUrl(),
           updatedAt: state.settings.updatedAt
         },
         expenses: state.expenses,
@@ -3520,16 +3528,35 @@
   /* ==================== GOOGLE SHEET APPS SCRIPT (Code.gs) SYNC ==================== */
 
   var gasTimer = null;
+  var gasPullInFlight = false;
+
+  function getEffectiveGasUrl() {
+    return (state.settings.gasUrl || DEFAULT_GAS_URL || '').trim();
+  }
+
+  function updateGasStatusUI(customMsg) {
+    var box = document.getElementById('gasSyncStatusBox');
+    if (!box) return;
+    var url = getEffectiveGasUrl();
+    if (customMsg) {
+      box.textContent = customMsg;
+    } else if (url) {
+      box.textContent = '🟢 已連接 Google Drive (Google Sheet) 永久雲端帳本，新帳單與行程會自動雙向同步。';
+    } else {
+      box.textContent = '🟡 尚未貼上 Google Sheet Web App 網址（目前僅使用即時同步頻道 + 本機瀏覽器暫存）。';
+    }
+  }
+
   function scheduleGasPush() {
-    if (!state.settings.gasUrl) return;
+    if (!getEffectiveGasUrl()) return;
     clearTimeout(gasTimer);
     gasTimer = setTimeout(function () {
       pushToGoogleSheet(true);
-    }, 1200);
+    }, 900);
   }
 
   function pushToGoogleSheet(silent) {
-    var url = (state.settings.gasUrl || '').trim();
+    var url = getEffectiveGasUrl();
     if (!url) return;
     fetch(url, {
       method: 'POST',
@@ -3540,43 +3567,58 @@
       .then(function (res) {
         if (res && res.ok && res.state) {
           mergeIncomingState(res.state);
-          var box = document.getElementById('gasSyncStatusBox');
-          if (box) box.textContent = '☁️ Google Sheet 已同步（最後更新：' + new Date().toLocaleTimeString() + '）';
+          updateGasStatusUI('🟢 Google Drive Sheet 已自動同步（最後更新：' + new Date().toLocaleTimeString() + '）');
           if (!silent) showToast('☁️ Google Sheet 雙向同步成功！');
+        } else if (res && res.error && !silent) {
+          showToast('⚠️ Google Sheet 回應錯誤：' + res.error);
         }
       })
       .catch(function () {
-        if (!silent) showToast('⚠️ Google Sheet 連線失敗，請確認 Apps Script Web App 權限設為「所有人」');
+        if (!silent) showToast('⚠️ Google Sheet 連線失敗，請確認 Apps Script Web App 權限設為「所有人 (Anyone)」');
       });
   }
 
   window.saveAndPushGoogleSheet = function () {
     state.settings.gasUrl = (document.getElementById('gasUrlInput').value || '').trim();
-    persistState(true);
-    if (!state.settings.gasUrl) {
+    state.settings.updatedAt = Date.now();
+    persistState(false);
+    updateGasStatusUI();
+    if (!getEffectiveGasUrl()) {
       showToast('已清除 Google Sheet 網址');
       return;
     }
     pushToGoogleSheet(false);
   };
 
-  window.pullFromGoogleSheet = function () {
-    var url = (document.getElementById('gasUrlInput').value || state.settings.gasUrl || '').trim();
+  window.pullFromGoogleSheet = function (silent) {
+    var inpEl = document.getElementById('gasUrlInput');
+    var typed = inpEl && inpEl.value ? inpEl.value.trim() : '';
+    var url = typed || getEffectiveGasUrl();
     if (!url) {
-      showToast('請先貼上 Apps Script Web App 網址');
+      if (!silent) showToast('請先貼上 Apps Script Web App 網址');
       return;
     }
+    if (gasPullInFlight) return;
+    gasPullInFlight = true;
     state.settings.gasUrl = url;
-    fetch(url + (url.indexOf('?') === -1 ? '?action=get' : '&action=get'))
+    fetch(url + (url.indexOf('?') === -1 ? '?action=get' : '&action=get') + '&_t=' + Date.now())
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (res && res.ok && res.state) {
-          mergeIncomingState(res.state);
-          showToast('⬇️ 已從 Google Sheet 拉取並合併最新帳本');
+          var didChange = mergeIncomingState(res.state);
+          updateGasStatusUI('🟢 Google Drive Sheet 已連線（最後同步：' + new Date().toLocaleTimeString() + '）');
+          if (!silent) {
+            showToast('⬇️ 已從 Google Sheet 拉取並合併最新帳本');
+          } else if (didChange) {
+            showToast('☁️ 已自動同步 Google Drive 最新旅費帳單');
+          }
         }
       })
       .catch(function () {
-        showToast('⚠️ 無法讀取 Google Sheet 網址');
+        if (!silent) showToast('⚠️ 無法讀取 Google Sheet 網址');
+      })
+      .finally(function () {
+        gasPullInFlight = false;
       });
   };
 
@@ -3704,7 +3746,8 @@
       document.getElementById('syncRoomInput').value = state.settings.roomCode || 'SHG2027';
       updateShareRoomUrlField();
     } else if (id === 'cloudSheetModal') {
-      document.getElementById('gasUrlInput').value = state.settings.gasUrl || '';
+      document.getElementById('gasUrlInput').value = getEffectiveGasUrl();
+      updateGasStatusUI();
     } else if (id === 'ocrModal') {
       document.getElementById('geminiKeyInput').value = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
     }
@@ -3753,9 +3796,20 @@
     initSnowCanvas();
     renderAll();
     connectLiveSyncRoom();
-    if (state.settings.gasUrl) {
-      pullFromGoogleSheet();
+    updateGasStatusUI();
+    if (getEffectiveGasUrl()) {
+      pullFromGoogleSheet(true);
     }
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && getEffectiveGasUrl()) {
+        pullFromGoogleSheet(true);
+      }
+    });
+    setInterval(function () {
+      if (document.visibilityState === 'visible' && getEffectiveGasUrl()) {
+        pullFromGoogleSheet(true);
+      }
+    }, 30000);
   }
 
   if (document.readyState === 'loading') {
