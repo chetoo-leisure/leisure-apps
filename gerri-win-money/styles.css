@@ -257,8 +257,8 @@ html, body {
 }
 
 .kpi-hamm-img {
-  width: 68px;
-  height: 68px;
+  width: 98px;
+  height: 58px;
   object-fit: contain;
   flex-shrink: 0;
 }
