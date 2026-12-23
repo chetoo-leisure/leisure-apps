@@ -1514,24 +1514,96 @@
     };
   }
 
+  function getLivePollingWindow(meeting) {
+    var clk = getHktClock();
+    if (!meeting || !meeting.races || !meeting.races.length || meeting.racedate !== clk.dateStr) {
+      return {
+        active: false,
+        code: "OFFDAY",
+        dotClass: "paused",
+        label: "🌙 非賽馬日待機（首場前 15m 自動啟動）"
+      };
+    }
+
+    var firstR = meeting.races[0];
+    var lastR = meeting.races[meeting.races.length - 1];
+    var fPts = (firstR.post_time || "18:40").split(":");
+    var lPts = (lastR.post_time || "22:50").split(":");
+    var firstSec = Number(fPts[0]) * 3600 + Number(fPts[1]) * 60;
+    var lastSec = Number(lPts[0]) * 3600 + Number(lPts[1]) * 60;
+    var startWindowSec = firstSec - 15 * 60; // 15 mins before first race!
+
+    // Check if last race has ended (official RESULT + dividends landed, or 20m past last post_time)
+    var lastNoStr = String(lastR.race_no);
+    var lastStatusDone = (lastR.gql_status === "RESULT" || lastR.gql_status === "OFFICIAL");
+    var lastDivsDone = Boolean(STATE.divsByRace[lastNoStr] && STATE.divsByRace[lastNoStr]["獨贏"]);
+    var hardEndCutoff = clk.secOfDay >= (lastSec + 20 * 60);
+    if ((lastStatusDone && lastDivsDone) || hardEndCutoff) {
+      return {
+        active: false,
+        code: "ENDED",
+        dotClass: "ended",
+        label: "🏁 尾場已完賽 · 30s 自動更新已停止"
+      };
+    }
+
+    if (clk.secOfDay < startWindowSec) {
+      var stMinTot = Math.max(0, Math.floor(startWindowSec / 60));
+      var stHH = String(Math.floor(stMinTot / 60)).padStart(2, "0");
+      var stMM = String(stMinTot % 60).padStart(2, "0");
+      return {
+        active: false,
+        code: "PRE15M",
+        dotClass: "paused",
+        label: "⏸️ 待命中 · " + stHH + ":" + stMM + "（首場前15m）自動啟動"
+      };
+    }
+
+    return {
+      active: true,
+      code: "LIVE",
+      dotClass: "",
+      label: ""
+    };
+  }
+
   function tickClocksEverySecond() {
+    var bundle = STATE.bundle;
+    var meeting = bundle && bundle.meeting ? bundle.meeting : null;
+    var winState = getLivePollingWindow(meeting);
+    var dot = document.getElementById("liveDot");
+    var stTxt = document.getElementById("liveStatusText");
+
     if (!STATE.isFetching) {
-      STATE.syncRemainSec -= 1;
-      if (STATE.syncRemainSec <= 0) {
-        STATE.syncRemainSec = REFRESH_SEC;
-        refreshLiveEvery30s();
-      } else {
-        var stTxt = document.getElementById("liveStatusText");
-        if (stTxt) {
-          var prefix = STATE.lastLiveTimeStr ? ("實時 " + STATE.lastLiveTimeStr + " · ") : "實時連線 · ";
-          stTxt.textContent = prefix + STATE.syncRemainSec + "s 更新";
+      if (winState.active) {
+        // If we JUST entered the T-15m pre-first-race active window from standby, fire immediately!
+        if (STATE.prevWindowCode === "PRE15M") {
+          STATE.prevWindowCode = "LIVE";
+          STATE.syncRemainSec = REFRESH_SEC;
+          refreshLiveEvery30s();
+        } else {
+          STATE.prevWindowCode = "LIVE";
+          STATE.syncRemainSec -= 1;
+          if (STATE.syncRemainSec <= 0) {
+            STATE.syncRemainSec = REFRESH_SEC;
+            refreshLiveEvery30s();
+          } else {
+            if (dot) dot.className = "live-dot";
+            if (stTxt) {
+              var prefix = STATE.lastLiveTimeStr ? ("實時 " + STATE.lastLiveTimeStr + " · ") : "實時追蹤 · ";
+              stTxt.textContent = prefix + STATE.syncRemainSec + "s 更新";
+            }
+          }
         }
+      } else {
+        STATE.prevWindowCode = winState.code;
+        STATE.syncRemainSec = REFRESH_SEC;
+        if (dot) dot.className = "live-dot " + winState.dotClass;
+        if (stTxt) stTxt.textContent = winState.label;
       }
     }
 
-    var bundle = STATE.bundle;
-    if (!bundle || !bundle.meeting) return;
-    var meeting = bundle.meeting;
+    if (!meeting) return;
     var clk = getHktClock();
     var lblEl = document.getElementById("nextRaceLabel");
     var tmrEl = document.getElementById("nextRaceTimer");
@@ -1541,7 +1613,7 @@
       return;
     }
     var nxt = findNextUpcomingRace(meeting);
-    if (!nxt) {
+    if (!nxt || winState.code === "ENDED") {
       lblEl.textContent = "今日賽事";
       tmrEl.textContent = "已完場";
       return;
@@ -1968,7 +2040,11 @@
 
     if (document.addEventListener) {
       document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "visible") refreshLiveEvery30s();
+        if (document.visibilityState === "visible") {
+          var m = STATE.bundle && STATE.bundle.meeting ? STATE.bundle.meeting : null;
+          var ws = getLivePollingWindow(m);
+          if (ws.active) refreshLiveEvery30s();
+        }
       });
     }
   }

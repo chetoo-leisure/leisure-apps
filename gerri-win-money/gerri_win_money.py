@@ -335,7 +335,8 @@ def detect_and_fetch_racecard(target_date: Optional[str] = None, target_venue: O
         pass
 
     def _fetch_one(r_no: int) -> Dict[str, Any]:
-        r_html = html1 if r_no == 1 else http_get_text(
+        use_cached_r1 = (r_no == 1 and bool(re.search(r"第\s*1\s*場", html1)))
+        r_html = html1 if use_cached_r1 else http_get_text(
             f"https://racing.hkjc.com/racing/information/Chinese/Racing/RaceCard.aspx?RaceDate={slash_date}&Racecourse={venue_code}&RaceNo={r_no}"
         )
         parsed_race = parse_single_race_html(r_html, r_no, venue_code, int(yyyy), gql_runners_by_race.get(r_no, {}))

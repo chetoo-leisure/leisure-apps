@@ -166,6 +166,18 @@ html, body {
   animation: none;
 }
 
+.live-dot.paused {
+  background: var(--gold-main);
+  box-shadow: 0 0 0 3px rgba(247, 190, 56, 0.25);
+  animation: none;
+}
+
+.live-dot.ended {
+  background: #4c6b5d;
+  box-shadow: none;
+  animation: none;
+}
+
 @keyframes pulseLive {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.45; transform: scale(0.85); }
