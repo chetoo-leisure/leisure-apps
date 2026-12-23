@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Gerri Win Money 🏇💰｜香港賽馬 30 秒實時卡通量化看板</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Three.js 3D Celebration Overlay -->
+  <div class="celebration-overlay" id="celebrationOverlay" hidden>
+    <canvas id="celebrationCanvas"></canvas>
+    <div class="celebration-toast" id="celebrationToast">
+      <img src="assets/horse_champion.png" alt="Champion Horse" class="celeb-horse-img" />
+      <div class="celeb-copy">
+        <strong id="celebTitle">🎉 恭喜贏錢！注單派彩命中！</strong>
+        <p id="celebSub">Gerri Win Money 實時派彩入帳！</p>
+      </div>
+      <button type="button" class="celeb-close-btn" id="celebCloseBtn">收起 ✨</button>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- HERO CARTOON HEADER -->
+    <header class="topbar cartoon-box">
+      <div class="brand-row">
+        <img src="assets/horse_mascot.png" alt="Lucky Horse Mascot" class="hero-mascot" />
+        <div class="brand-copy">
+          <div class="title-with-pill">
+            <h1>Gerri Win Money</h1>
+            <span class="budget-tag">HK$500 雲端版</span>
+          </div>
+          <p id="meetingSubline">正在直連馬會實時彩池、派彩與天文台數據…</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="live-sync-bar">
+          <span class="live-dot" id="liveDot"></span>
+          <span class="live-status-text" id="liveStatusText">實時連線中…</span>
+          <button class="refresh-btn" id="manualRefreshBtn" type="button">🔄 即時更新</button>
+        </div>
+        <div class="countdown-box" id="nextRaceBox">
+          <span class="cd-label" id="nextRaceLabel">下一場開跑</span>
+          <strong class="cd-timer" id="nextRaceTimer">--:--</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4 CRYSTAL-CLEAR KPI & P&L SCORECARDS -->
+    <section class="kpi-grid" id="kpiGrid">
+      <div class="kpi-card cartoon-card card-gold">
+        <span class="kpi-title">💰 今期總預算 &amp; 出擊場次</span>
+        <strong class="kpi-value" id="kpiBudget">HK$500</strong>
+        <span class="kpi-sub" id="kpiStakeRaces">主力場次：--</span>
+      </div>
+
+      <div class="kpi-card cartoon-card card-mint">
+        <span class="kpi-title">📈 今日已完賽實時盈虧 (Live P&amp;L)</span>
+        <strong class="kpi-value" id="kpiTodayPnl">HK$0</strong>
+        <span class="kpi-sub" id="kpiTodaySub">等待已投注場次派彩…</span>
+      </div>
+
+      <div class="kpi-card cartoon-card card-cream">
+        <div class="kpi-head-inline">
+          <span class="kpi-title">🏆 累積總盈虧 (Total P&amp;L)</span>
+          <button type="button" class="mini-celeb-btn" id="testCelebBtn">🎉 3D慶祝</button>
+        </div>
+        <strong class="kpi-value" id="kpiTotalPnl">HK$0</strong>
+        <span class="kpi-sub" id="kpiTotalSub">雲端自動結算帳本 · ROI 0.0%</span>
+      </div>
+
+      <div class="kpi-card cartoon-card card-sky">
+        <span class="kpi-title">🌤️ 跑道與天文台實時</span>
+        <strong class="kpi-value kpi-compact" id="kpiTrack">--</strong>
+        <span class="kpi-sub" id="kpiWeather">--</span>
+      </div>
+    </section>
+
+    <!-- DAILY EXOTIC STRATEGY VERDICT: 位置Q / 三重彩 / 四重彩・四連環 -->
+    <section class="exotic-banner cartoon-box" id="exoticStrategySection">
+      <div class="exotic-header">
+        <div class="exotic-title-wrap">
+          <img src="assets/horse_duo.png" alt="Twin Ponies" class="exotic-duo-img" />
+          <div>
+            <h2>🎯 今日特別彩池決策：玩唔玩「位置Q」同「三／四重彩」？</h2>
+            <p class="section-sub">每 30 秒根據各場頭四強勝率集中度、領先差距及多寶彩池自動判斷（避開盲買 25% 高抽水陷阱）</p>
+          </div>
+        </div>
+      </div>
+      <div class="exotic-cards-grid" id="exoticCardsGrid"></div>
+    </section>
+
+    <!-- MAIN NAVIGATION TABS -->
+    <nav class="tab-nav cartoon-tabs" role="tablist" aria-label="主分頁">
+      <button class="tab-btn active" data-tab="tabTickets" role="tab" aria-selected="true">🎫 $500 清晰注單 &amp; 派彩</button>
+      <button class="tab-btn" data-tab="tabRaces" role="tab" aria-selected="false">🏇 全場次馬匹 &amp; Q/QP 雷達</button>
+      <button class="tab-btn" data-tab="tabT10" role="tab" aria-selected="false">⏱️ 開跑前賠率模擬器</button>
+    </nav>
+
+    <main class="tab-panels">
+      <!-- TAB 1: SUPER-CLEAR RACE-BY-RACE $500 ACTION CARDS -->
+      <section class="tab-panel active" id="tabTickets">
+        <div class="next-up-spotlight cartoon-box" id="nextUpSpotlight" hidden></div>
+
+        <div class="panel-card cartoon-box">
+          <div class="section-head">
+            <div>
+              <h2>🎫 今期 HK$500 出擊注單卡（每 30 秒自動更新賠率與官方派彩）</h2>
+              <p class="section-sub" id="ticketTimestamp">最後更新：--</p>
+            </div>
+            <div class="filter-pills" id="ticketFilterPills">
+              <button class="pill-btn active" data-rfilter="UPCOMING">⚡ 鎖定未跑場次 ($500)</button>
+              <button class="pill-btn" data-rfilter="FULLDAY">📋 全日完整模擬 &amp; 對數 ($500)</button>
+            </div>
+          </div>
+
+          <div class="race-ticket-cards" id="raceTicketCards"></div>
+        </div>
+
+        <div class="two-col-grid">
+          <div class="panel-card cartoon-box">
+            <h3>🛡️ 臨場異動與櫃檯保護閘</h3>
+            <ul class="alert-list" id="counterAlertList"></ul>
+          </div>
+          <div class="panel-card cartoon-box">
+            <div class="champ-box-head">
+              <img src="assets/horse_champion.png" alt="Winner Pony" class="mini-champ-img" />
+              <h3>🏁 今日已開跑官方三甲 &amp; 派彩</h3>
+            </div>
+            <div id="algoDiffBox" class="diff-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ALL RACES & Q/QP SCANNER -->
+      <section class="tab-panel" id="tabRaces">
+        <div class="race-selector" id="raceSelector"></div>
+
+        <div class="panel-card cartoon-box" id="raceDetailHeader"></div>
+
+        <div class="two-col-grid wide-left">
+          <div class="panel-card cartoon-box">
+            <h3>🏇 各駒實時勝率、入位率與公平賠率</h3>
+            <div class="table-scroll">
+              <table class="data-table" id="runnersTable">
+                <thead>
+                  <tr>
+                    <th>馬號 / 馬名</th>
+                    <th>騎師 / 檔 / 磅</th>
+                    <th>近績</th>
+                    <th class="num">估勝率</th>
+                    <th class="num">入位率</th>
+                    <th class="num">獨贏 (公平)</th>
+                    <th class="num">位置 (公平)</th>
+                    <th>信號 / 名次</th>
+                  </tr>
+                </thead>
+                <tbody id="runnersTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel-card cartoon-box">
+            <h3>💎 連贏 (Q) &amp; 位置Q (QP) 溢價雷達</h3>
+            <div class="table-scroll">
+              <table class="data-table compact-table" id="pairsTable">
+                <thead>
+                  <tr>
+                    <th>組合</th>
+                    <th class="num">實時 Q (EV)</th>
+                    <th class="num">實時 QP (EV)</th>
+                  </tr>
+                </thead>
+                <tbody id="pairsTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: T-10M RIGHT-BEFORE-RACE CHECKER -->
+      <section class="tab-panel" id="tabT10">
+        <div class="panel-card cartoon-box">
+          <div class="section-head">
+            <div>
+              <h2>⏱️ 開跑前 T-10m 即時回飛／大戶壓位置模擬器</h2>
+              <p class="section-sub">系統已每 30 秒自動拉取馬會實盤賠率；你亦可手動輸入假設賠率測試回飛否決（`>+15%`）或大戶掃位置閘口。</p>
+            </div>
+          </div>
+
+          <div class="t10-controls">
+            <label class="field-group">
+              <span>選擇場次</span>
+              <select id="t10RaceSelect"></select>
+            </label>
+            <button class="action-btn" id="t10ResetBtn" type="button">同步最新實盤賠率</button>
+          </div>
+
+          <div class="t10-grid" id="t10RunnersGrid"></div>
+
+          <div class="t10-verdict" id="t10VerdictBox"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Gerri Win Money 🏇💰 · 雲端每逢賽馬日自動運行 ＋ 網頁每 30 秒直連 HKJC 實時賠率與官方派彩 · 客觀數據分析，絕不自動代客投注</span>
+    </footer>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="data/latest_card.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

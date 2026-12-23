@@ -1,0 +1,43 @@
+name: Gerri Win Money Cloud Matchday Auto-Runner
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Covers HKJC Day Meetings (09:15-18:45 HKT = 01:15-10:45 UTC) & Night Meetings (16:30-23:35 HKT = 08:30-15:35 UTC)
+    # Across Sun(0), Tue(2), Wed(3), Thu(4), Sat(6) — non-matchdays exit cleanly in ~1s with zero git commits
+    - cron: "5,35 1-11 * * 0,2,4,6"
+    - cron: "5,35 8-15 * * 2,3,4"
+    - cron: "28 10,15 * * 0,2,3,4,6"
+
+permissions:
+  contents: write
+
+jobs:
+  matchday-engine:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Gerri Win Money v10 ($500 Cloud Engine & Post-Race Settler)
+        env:
+          TZ: Asia/Hong_Kong
+        run: |
+          python3 gerri-win-money/gerri_win_money.py --mode auto
+
+      - name: Commit & push live card / official P&L ledger to Cloud Pages
+        run: |
+          git config user.name "Gerri Win Money Cloud Bot"
+          git config user.email "actions@github.com"
+          git add gerri-win-money/data/latest_card.json gerri-win-money/data/latest_card.js gerri-win-money/output/ || true
+          if [ -f gerri-win-money/data/ledger.json ]; then
+            git add gerri-win-money/data/ledger.json
+          fi
+          if [ -d gerri-win-money/data/snapshots ]; then
+            git add gerri-win-money/data/snapshots/ || true
+          fi
+          if ! git diff --cached --quiet; then
+            git pull --rebase origin main || true
+            git commit -m "chore(gerri-win-money): cloud auto matchday update ($(TZ=Asia/Hong_Kong date '+%Y-%m-%d %H:%M HKT'))"
+            git push origin HEAD:main
+          fi
