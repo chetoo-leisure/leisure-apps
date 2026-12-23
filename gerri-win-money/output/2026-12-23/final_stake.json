@@ -8,53 +8,177 @@
     3,
     4,
     5,
-    6
+    6,
+    7
   ],
   "budget": 500,
   "stakes_total": 500,
   "stake_races": [
-    7,
     8,
     9
   ],
   "watch_races": [],
   "race_budgets": {
-    "7": 180,
-    "8": 150,
-    "9": 170
+    "8": 240,
+    "9": 260
   },
   "exotic_strategy": {
     "qpl": {
       "play_today": true,
       "races": [
-        7,
         8,
         9
       ],
-      "total_stake": 200,
+      "total_stake": 290,
       "verdict": "✅ 今日主力出擊 位置Q",
-      "summary": "鎖定 R7/R8/R9（共 HK$200）— 歷史 27.7% 命中率穩健回血底盤"
+      "summary": "鎖定 R8/R9（共 HK$290）— 歷史 27.7% 命中率穩健回血底盤"
     },
     "tce": {
-      "play_today": true,
-      "races": [
-        7
-      ],
-      "total_stake": 36,
-      "verdict": "✅ 今日出擊 三重彩 (靈活玩)",
-      "summary": "只揀強單膽 R7（共 HK$36，1膽拖3腳靈活玩）"
+      "play_today": false,
+      "races": [],
+      "total_stake": 0,
+      "verdict": "⛔ 今日唔買 三重彩（免 25% 高抽水）",
+      "summary": "今日無 >=29% 超強單膽場，保留資金落低抽水連贏/位置Q"
     },
     "qtt_ff": {
-      "play_today": true,
-      "races": [
-        7
-      ],
-      "total_stake": 24,
-      "verdict": "✅ 今日小注出擊 四重彩／四連環",
-      "summary": "精選 R7（共 HK$24，$1 四重彩靈活玩／$10 四連環刀仔鋸大樹）"
+      "play_today": false,
+      "races": [],
+      "total_stake": 0,
+      "verdict": "⛔ 今日唔買 四重彩（尾腳分散免蝕水）",
+      "summary": "今日無四強高集中度鎖定局，跳過 25% 高抽水彩池"
     }
   },
   "stakes": [
+    {
+      "race_no": 8,
+      "post_time": "22:15",
+      "bet_type": "位置Q",
+      "horses": [
+        "1 驕陽雄心",
+        "4 利高八斗"
+      ],
+      "combo": "1 驕陽雄心＋4 利高八斗",
+      "stake": 200,
+      "mkt_odds": 3.2,
+      "fair_odds": 5.4,
+      "ev_pct": -40.8,
+      "reason": "🐋 大戶位置膽 #1 (歷史入圍40.7%) 配首選"
+    },
+    {
+      "race_no": 8,
+      "post_time": "22:15",
+      "bet_type": "位置Q",
+      "horses": [
+        "1 驕陽雄心",
+        "2 粵港資駒"
+      ],
+      "combo": "1 驕陽雄心＋2 粵港資駒",
+      "stake": 20,
+      "mkt_odds": 4.1,
+      "fair_odds": 6.0,
+      "ev_pct": -31.4,
+      "reason": "🐋 大戶位置膽拖第三強防冷"
+    },
+    {
+      "race_no": 8,
+      "post_time": "22:15",
+      "bet_type": "連贏",
+      "horses": [
+        "4 利高八斗",
+        "1 驕陽雄心"
+      ],
+      "combo": "4 利高八斗＋1 驕陽雄心",
+      "stake": 20,
+      "mkt_odds": 9.0,
+      "fair_odds": 16.0,
+      "ev_pct": -43.7,
+      "reason": "低磨損連贏進攻"
+    },
+    {
+      "race_no": 9,
+      "post_time": "22:50",
+      "bet_type": "獨贏",
+      "horses": [
+        "5 幸運派彩"
+      ],
+      "combo": "5 幸運派彩",
+      "stake": 20,
+      "mkt_odds": 4.0,
+      "fair_odds": 4.06,
+      "ev_pct": -1.4,
+      "reason": "強結構/正溢價首選 (24.65%)"
+    },
+    {
+      "race_no": 9,
+      "post_time": "22:50",
+      "bet_type": "連贏",
+      "horses": [
+        "5 幸運派彩",
+        "12 盈好威楓"
+      ],
+      "combo": "5 幸運派彩＋12 盈好威楓",
+      "stake": 80,
+      "mkt_odds": 7.4,
+      "fair_odds": 11.8,
+      "ev_pct": -37.3,
+      "reason": "低磨損雙強核心連贏"
+    },
+    {
+      "race_no": 9,
+      "post_time": "22:50",
+      "bet_type": "連贏",
+      "horses": [
+        "5 幸運派彩",
+        "9 觀眾之力"
+      ],
+      "combo": "5 幸運派彩＋9 觀眾之力",
+      "stake": 70,
+      "mkt_odds": 31.0,
+      "fair_odds": 18.9,
+      "ev_pct": 63.7,
+      "reason": "💎 跨池正溢價連贏冷腳 (+63.7%)"
+    },
+    {
+      "race_no": 9,
+      "post_time": "22:50",
+      "bet_type": "位置Q",
+      "horses": [
+        "5 幸運派彩",
+        "12 盈好威楓"
+      ],
+      "combo": "5 幸運派彩＋12 盈好威楓",
+      "stake": 70,
+      "mkt_odds": 2.8,
+      "fair_odds": 4.7,
+      "ev_pct": -40.8,
+      "reason": "位置Q三甲保護墊"
+    },
+    {
+      "race_no": 9,
+      "post_time": "22:50",
+      "bet_type": "位置",
+      "horses": [
+        "5 幸運派彩"
+      ],
+      "combo": "5 幸運派彩",
+      "stake": 20,
+      "mkt_odds": 1.9,
+      "fair_odds": 1.69,
+      "ev_pct": 12.2,
+      "reason": "最高值博單位置"
+    }
+  ],
+  "counter_logs": [
+    "R8: 偵測到大戶壓位置 #1 驕陽雄心（獨 10.0/位 1.8）→ 禁買其獨贏及低水P，改鎖定做位置Q膽！",
+    "R9: 主連贏 5-12 過熱（EV -37.3%），連贏拆注配正溢價冷腳 #9 觀眾之力（EV +63.7%）！"
+  ],
+  "v9_comparison_races": [
+    2,
+    6,
+    9,
+    1
+  ],
+  "locked_completed_stakes": [
     {
       "race_no": 7,
       "post_time": "21:45",
@@ -163,149 +287,6 @@
       "fair_odds": null,
       "ev_pct": null,
       "reason": "🎰 滿 $24 啟用馬會 $1 四重彩刀仔鋸大樹"
-    },
-    {
-      "race_no": 8,
-      "post_time": "22:15",
-      "bet_type": "位置Q",
-      "horses": [
-        "2 粵港資駒",
-        "4 利高八斗"
-      ],
-      "combo": "2 粵港資駒＋4 利高八斗",
-      "stake": 70,
-      "mkt_odds": 2.2,
-      "fair_odds": 2.7,
-      "ev_pct": -17.6,
-      "reason": "moderate 雙強位置Q核心"
-    },
-    {
-      "race_no": 8,
-      "post_time": "22:15",
-      "bet_type": "連贏",
-      "horses": [
-        "2 粵港資駒",
-        "4 利高八斗"
-      ],
-      "combo": "2 粵港資駒＋4 利高八斗",
-      "stake": 40,
-      "mkt_odds": 4.8,
-      "fair_odds": 6.0,
-      "ev_pct": -19.5,
-      "reason": "moderate 連贏增值"
-    },
-    {
-      "race_no": 8,
-      "post_time": "22:15",
-      "bet_type": "位置Q",
-      "horses": [
-        "2 粵港資駒",
-        "9 假面勇士"
-      ],
-      "combo": "2 粵港資駒＋9 假面勇士",
-      "stake": 20,
-      "mkt_odds": 5.3,
-      "fair_odds": 4.9,
-      "ev_pct": 8.6,
-      "reason": "主推拖第三強防冷腳"
-    },
-    {
-      "race_no": 8,
-      "post_time": "22:15",
-      "bet_type": "位置",
-      "horses": [
-        "2 粵港資駒"
-      ],
-      "combo": "2 粵港資駒",
-      "stake": 20,
-      "mkt_odds": 1.9,
-      "fair_odds": 1.53,
-      "ev_pct": 24.5,
-      "reason": "穩健單位置護航"
-    },
-    {
-      "race_no": 9,
-      "post_time": "22:50",
-      "bet_type": "獨贏",
-      "horses": [
-        "5 幸運派彩"
-      ],
-      "combo": "5 幸運派彩",
-      "stake": 20,
-      "mkt_odds": 4.0,
-      "fair_odds": 4.06,
-      "ev_pct": -1.4,
-      "reason": "強結構/正溢價首選 (24.66%)"
-    },
-    {
-      "race_no": 9,
-      "post_time": "22:50",
-      "bet_type": "連贏",
-      "horses": [
-        "5 幸運派彩",
-        "12 盈好威楓"
-      ],
-      "combo": "5 幸運派彩＋12 盈好威楓",
-      "stake": 50,
-      "mkt_odds": 7.7,
-      "fair_odds": 12.0,
-      "ev_pct": -35.9,
-      "reason": "低磨損雙強核心連贏"
-    },
-    {
-      "race_no": 9,
-      "post_time": "22:50",
-      "bet_type": "連贏",
-      "horses": [
-        "5 幸運派彩",
-        "6 時時勇進"
-      ],
-      "combo": "5 幸運派彩＋6 時時勇進",
-      "stake": 40,
-      "mkt_odds": 22.0,
-      "fair_odds": 18.3,
-      "ev_pct": 19.9,
-      "reason": "💎 跨池正溢價連贏冷腳 (+19.9%)"
-    },
-    {
-      "race_no": 9,
-      "post_time": "22:50",
-      "bet_type": "位置Q",
-      "horses": [
-        "5 幸運派彩",
-        "12 盈好威楓"
-      ],
-      "combo": "5 幸運派彩＋12 盈好威楓",
-      "stake": 40,
-      "mkt_odds": 2.9,
-      "fair_odds": 4.8,
-      "ev_pct": -39.6,
-      "reason": "位置Q三甲保護墊"
-    },
-    {
-      "race_no": 9,
-      "post_time": "22:50",
-      "bet_type": "位置",
-      "horses": [
-        "5 幸運派彩"
-      ],
-      "combo": "5 幸運派彩",
-      "stake": 20,
-      "mkt_odds": 1.8,
-      "fair_odds": 1.69,
-      "ev_pct": 6.2,
-      "reason": "最高值博單位置"
     }
-  ],
-  "counter_logs": [
-    "R7: 超強單膽 #10 明德輝煌（估勝 35.47% · 領先 15.98pp · 四強集中 77.1%）→ 解鎖三重彩($36)＋四重彩$1靈活玩($24)！",
-    "R7: 偵測到大戶壓位置 #7 烈焰光芒（獨 4.6/位 1.4）→ 禁買其獨贏及低水P，改鎖定做位置Q膽！",
-    "R9: 主連贏 5-12 過熱（EV -35.9%），連贏拆注配正溢價冷腳 #6 時時勇進（EV +19.9%）！"
-  ],
-  "v9_comparison_races": [
-    7,
-    2,
-    6,
-    9
   ]
 }
