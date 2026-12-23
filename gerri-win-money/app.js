@@ -160,8 +160,13 @@
     var H = window.innerHeight || 768;
 
     if (!CELEB.renderer) {
-      CELEB.renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
-      CELEB.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      try {
+        CELEB.renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+        CELEB.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      } catch (err) {
+        CELEB.hideTimer = setTimeout(stop3dCelebration, 6500);
+        return;
+      }
     }
     CELEB.renderer.setSize(W, H);
 
@@ -1654,17 +1659,19 @@
       tPnlEl.className = "kpi-value " + (todayStats.netPnl >= 0 ? "pnl-win" : "pnl-loss");
       tSubEl.textContent = "已結算投入 $" + todayStats.settledStake + " · 收回 $" + todayStats.settledReturn;
 
-      // Trigger Three.js 3D Celebration once whenever a new winning race is settled!
-      todayStats.winningRaces.forEach(function (wRno) {
-        var cKey = m.racedate + "_" + STATE.ticketFilter + "_R" + wRno;
-        if (!STATE.celebratedKeys[cKey]) {
-          STATE.celebratedKeys[cKey] = true;
-          launch3dCelebration(
-            "🎉 R" + wRno + " 注單命中派彩！",
-            "今期已收回 HK$" + todayStats.settledReturn.toFixed(1) + "（實時淨盈虧 " + (todayStats.netPnl >= 0 ? "+" : "-") + "HK$" + Math.abs(todayStats.netPnl).toFixed(1) + "）"
-          );
-        }
-      });
+      // Trigger Three.js 3D Celebration once during LIVE racing whenever a new winning race is settled!
+      if (getLivePollingWindow(m).active) {
+        todayStats.winningRaces.forEach(function (wRno) {
+          var cKey = m.racedate + "_" + STATE.ticketFilter + "_R" + wRno;
+          if (!STATE.celebratedKeys[cKey]) {
+            STATE.celebratedKeys[cKey] = true;
+            launch3dCelebration(
+              "🎉 R" + wRno + " 注單命中派彩！",
+              "今期已收回 HK$" + todayStats.settledReturn.toFixed(1) + "（實時淨盈虧 " + (todayStats.netPnl >= 0 ? "+" : "-") + "HK$" + Math.abs(todayStats.netPnl).toFixed(1) + "）"
+            );
+          }
+        });
+      }
     } else {
       tPnlEl.textContent = "待開跑派彩";
       tPnlEl.className = "kpi-value";
