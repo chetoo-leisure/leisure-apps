@@ -1,9 +1,18 @@
 {
   "algo": "gerri_win_money_v10",
-  "updated_at": "2026-12-23T21:21:00+08:00",
-  "cum_stake": 0,
-  "cum_return": 0,
-  "cum_pnl": 0,
-  "cum_roi_pct": 0.0,
-  "days": []
+  "updated_at": "2026-12-23T23:07:38+08:00",
+  "cum_stake": 500.0,
+  "cum_return": 278.0,
+  "cum_pnl": -222.0,
+  "cum_roi_pct": -44.4,
+  "days": [
+    {
+      "racedate": "2026-12-23",
+      "venue": "HV",
+      "stake": 500.0,
+      "return": 278.0,
+      "pnl": -222.0,
+      "roi_pct": -44.4
+    }
+  ]
 }

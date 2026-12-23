@@ -1991,6 +1991,14 @@
       bundle.plan_fullday = buildStakesPlan500Js(bundle.meeting, false);
     }
     STATE.bundle = bundle;
+    // Once the final race has ended and UPCOMING has 0 remaining races, automatically show FULLDAY settled scorecard!
+    var wsNow = getLivePollingWindow(bundle.meeting);
+    if (wsNow.code === "ENDED" && STATE.ticketFilter === "UPCOMING" && (!bundle.plan || !bundle.plan.stakes || !bundle.plan.stakes.length)) {
+      STATE.ticketFilter = "FULLDAY";
+      Array.prototype.forEach.call(document.querySelectorAll("#ticketFilterPills .pill-btn"), function (b) {
+        b.classList.toggle("active", b.getAttribute("data-rfilter") === "FULLDAY");
+      });
+    }
     renderTopKpisAndExotics();
     renderSpotlightAndRaceCards();
     renderRaceTab();
